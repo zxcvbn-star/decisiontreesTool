@@ -13,7 +13,7 @@ class SklearnRandomForest(BaseTreeModel):
     )
     estimator_name = 'RandomForestClassifier'
     library = 'scikit-learn'
-    algorithm_title = 'Opis algoryatmu Random Forest'
+    algorithm_title = 'Opis algorytmu Random Forest'
     algorithm_note = (
         "Las losowy uczy wiele drzew CART. Każde drzewo widzi inną, losową próbkę danych (bootstrap), a przy każdym "
         "podziale rozważa tylko losowy podzbiór cech. Ostateczną klasę wybierają wszystkie drzewa przez głosowanie, "

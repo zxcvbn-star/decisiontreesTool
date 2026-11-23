@@ -1,6 +1,7 @@
 from django import forms
 
 from .model import DEFAULT_MODEL, MODEL_CLASSES, MODELS
+from .model.data import DATASET_CHOICES, DEFAULT_DATASET
 
 INT_MESSAGES = {
     'required': 'To pole jest wymagane.',
@@ -18,6 +19,11 @@ CHOICE_MESSAGES = {
     'required': 'To pole jest wymagane.',
     'invalid_choice': 'Wybierz jedną z dostępnych opcji.',
 }
+DATASET_MESSAGES = {
+    'required': 'Zaznacz co najmniej jeden zbiór danych.',
+    'invalid_choice': 'Wybrano nieznany zbiór danych.',
+    'invalid_list': 'Wybierz zbiory danych z listy.',
+}
 
 DEFAULT_TEST_SIZE = 20
 DEFAULT_RANDOM_STATE = 42
@@ -31,6 +37,35 @@ def field_name(model_key, param_name):
     return f'{model_key}__{param_name}'
 
 
+def pattern_for(text):
+    pieces = []
+    for char in text:
+        if char.isalnum():
+            pieces.append(char)
+        elif ord(char) < 256:
+            pieces.append('\\x%02x' % ord(char))
+        else:
+            pieces.append(char)
+    return '^' + ''.join(pieces) + '$'
+
+
+class TrackedInput(forms.TextInput):
+    def get_context(self, name, value, attrs):
+        context = super().get_context(name, value, attrs)
+        text = self.format_value(value)
+        if text is None:
+            text = ''
+        context['widget']['attrs']['pattern'] = pattern_for(text)
+        return context
+
+
+def tracked_widget(kind):
+    mode = 'numeric'
+    if kind == 'float':
+        mode = 'decimal'
+    return TrackedInput(attrs={'inputmode': mode, 'autocomplete': 'off', 'required': True})
+
+
 def with_defaults(data):
     if data is None:
         return None
@@ -38,17 +73,24 @@ def with_defaults(data):
     if not values.get('model'):
         values['model'] = DEFAULT_MODEL
     selected = values.get('model')
+    if not values.get('dataset'):
+        values['dataset'] = DEFAULT_DATASET
     if 'test_size' not in values:
         values['test_size'] = str(DEFAULT_TEST_SIZE)
     if 'random_state' not in values:
         values['random_state'] = str(DEFAULT_RANDOM_STATE)
+    reset = selected in MODELS and bool(values.get('reset_params'))
     for model_class in MODEL_CLASSES:
         for spec in model_class.parameters:
             name = field_name(model_class.key, spec['name'])
             missing = name not in values
             empty = values.get(name, '') == ''
-            if missing or (empty and model_class.key != selected):
+            use_default = missing or (empty and model_class.key != selected)
+            if reset and model_class.key == selected:
+                use_default = True
+            if use_default:
                 values[name] = str(spec['default'])
+    values.pop('reset_params', None)
     return values
 
 
@@ -71,7 +113,7 @@ def build_field(spec):
             required=False,
             help_text=spec['help'],
             error_messages=FLOAT_MESSAGES,
-            widget=forms.NumberInput(attrs={'step': str(spec['step'])}),
+            widget=tracked_widget('float'),
         )
     return forms.IntegerField(
         label=spec['label'],
@@ -81,6 +123,7 @@ def build_field(spec):
         required=False,
         help_text=spec['help'],
         error_messages=INT_MESSAGES,
+        widget=tracked_widget('int'),
     )
 
 
@@ -91,6 +134,14 @@ class TreeForm(forms.Form):
         initial=DEFAULT_MODEL,
         error_messages=CHOICE_MESSAGES,
     )
+    dataset = forms.ChoiceField(
+        label='Zbiór danych',
+        choices=DATASET_CHOICES,
+        initial=DEFAULT_DATASET,
+        widget=forms.Select(attrs={'aria-label': 'Zbiór danych'}),
+        help_text='Zbiór, na którym zostanie wytrenowany model.',
+        error_messages=DATASET_MESSAGES,
+    )
     test_size = forms.IntegerField(
         label='Udział danych testowych (%)',
         min_value=10,
@@ -98,6 +149,7 @@ class TreeForm(forms.Form):
         initial=DEFAULT_TEST_SIZE,
         help_text='Część danych odłożona do sprawdzenia modelu (10 do 50).',
         error_messages=INT_MESSAGES,
+        widget=tracked_widget('int'),
     )
     random_state = forms.IntegerField(
         label='Ziarno losowości',
@@ -106,6 +158,7 @@ class TreeForm(forms.Form):
         initial=DEFAULT_RANDOM_STATE,
         help_text='Ta sama wartość daje ten sam podział danych (0 do 99999).',
         error_messages=INT_MESSAGES,
+        widget=tracked_widget('int'),
     )
 
     def __init__(self, data=None, *args, **kwargs):
@@ -158,12 +211,14 @@ class TreeForm(forms.Form):
             return {
                 'model': model_key,
                 'params': params,
+                'dataset': self.cleaned_data['dataset'],
                 'test_size': self.cleaned_data['test_size'],
                 'random_state': self.cleaned_data['random_state'],
             }
         return {
             'model': DEFAULT_MODEL,
             'params': MODELS[DEFAULT_MODEL].default_params(),
+            'dataset': DEFAULT_DATASET,
             'test_size': DEFAULT_TEST_SIZE,
             'random_state': DEFAULT_RANDOM_STATE,
         }

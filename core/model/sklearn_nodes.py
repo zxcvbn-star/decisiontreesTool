@@ -52,7 +52,7 @@ def describe_class_node(estimator, tree, node_id, feature_names, class_names, im
     return {
         'leaf': False,
         'title': feature,
-        'lines': [f'<= {threshold}', f'n = {samples}'],
+        'lines': [f'<= {threshold}'],
         'hover_title': 'Węzeł decyzyjny',
         'hover_lines': [
             f'Pytanie: czy {feature} <= {threshold}?',
@@ -89,7 +89,7 @@ def describe_value_node(tree, node_id, feature_names, impurity_name):
     return {
         'leaf': False,
         'title': feature,
-        'lines': [f'<= {threshold}', f'n = {samples}'],
+        'lines': [f'<= {threshold}'],
         'hover_title': 'Węzeł decyzyjny',
         'hover_lines': [
             f'Pytanie: czy {feature} <= {threshold}?',

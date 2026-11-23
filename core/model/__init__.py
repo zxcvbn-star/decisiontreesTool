@@ -1,7 +1,7 @@
-from core.model.sklearnDecisionStump.decision_stump import SklearnDecisionStump
+from core.model.sklearnDecisionStump.sklearnDecisionStump import SklearnDecisionStump
 from core.model.sklearnDecisionTree.sklearnDecisionTree import SklearnDecisionTree
-from core.model.sklearnGradientBoosting.gradient_boosting import SklearnGradientBoosting
-from core.model.sklearnRandomForest.randomForest import SklearnRandomForest
+from core.model.sklearnGradientBoosting.sklearnGradientBoosting import SklearnGradientBoosting
+from core.model.sklearnRandomForest.sklearnRandomForest import SklearnRandomForest
 
 MODEL_CLASSES = (
     SklearnDecisionTree,

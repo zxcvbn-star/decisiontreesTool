@@ -3,19 +3,21 @@ import math
 
 import plotly.graph_objects as go
 
-INTERNAL = {
-    'face': '#0026b6',
-    'edge': '#000000',
-    'text': '#ffffff',
-    'width': 2
-}
+NODE_W = 170
+NODE_H = 58
+LEAF_W = 130
+LEAF_H = 70
+ROW = 128
+GAP_X = 18
+MARGIN = 16
+LABEL_OFFSET = 17
+ELLIPSE_POINTS = 72
+MAX_TITLE = 18
 
-LEAF = {
-    'face': '#1a7300',
-    'edge': '#000000',
-    'text': '#ffffff',
-    'width': 2
-}
+INTERNAL = {'face': '#301d00', 'edge': '#e0b04a', 'text': '#f3e6c8', 'width': 2}
+LEAF = {'face': '#2e1822', 'edge': '#e494ba', 'text': '#f8dde9', 'width': 2}
+EDGE_COLOR = '#6b5a43'
+LABEL_COLOR = '#444444'
 
 CONFIG = {
     'scrollZoom': True,
@@ -26,8 +28,15 @@ CONFIG = {
     'modeBarButtonsToRemove': ['select2d', 'lasso2d'],
 }
 
+
 def esc(text):
     return html.escape(str(text), quote=False)
+
+
+def shorten(text):
+    if len(text) > MAX_TITLE:
+        return text[:MAX_TITLE - 2] + '..'
+    return text
 
 
 def format_text(title, lines):
@@ -40,7 +49,7 @@ def format_text(title, lines):
 def place(nodes, node_id, depth, state, positions):
     node = nodes[node_id]
     if len(node['children']) == 0:
-        x = 16 + state['slot'] * (150 + 18) + 150 / 2.0
+        x = MARGIN + state['slot'] * (NODE_W + GAP_X) + NODE_W / 2.0
         state['slot'] = state['slot'] + 1
     else:
         centers = []
@@ -54,32 +63,32 @@ def place(nodes, node_id, depth, state, positions):
 
 
 def center_y(depth, height):
-    half = max(58, 100) / 2.0
-    return height - 16 - half - depth * 128
+    half = max(NODE_H, LEAF_H) / 2.0
+    return height - MARGIN - half - depth * ROW
 
 
 def half_height(node):
     if len(node['children']) == 0:
-        return 70 / 2.0
-    return 58 / 2.0
+        return LEAF_H / 2.0
+    return NODE_H / 2.0
 
 
 def rectangle_points(cx, cy):
-    x0 = cx - 150 / 2.0
-    x1 = cx + 150 / 2.0
-    y0 = cy - 58 / 2.0
-    y1 = cy + 58 / 2.0
+    x0 = cx - NODE_W / 2.0
+    x1 = cx + NODE_W / 2.0
+    y0 = cy - NODE_H / 2.0
+    y1 = cy + NODE_H / 2.0
     return [x0, x1, x1, x0, x0], [y0, y0, y1, y1, y0]
 
 
 def ellipse_points(cx, cy):
     xs = []
     ys = []
-    radius_x = 130 / 2.0
-    radius_y = 70 / 2.0
+    radius_x = LEAF_W / 2.0
+    radius_y = LEAF_H / 2.0
 
-    for index in range(72 + 1):
-        angle = 2 * math.pi * index / 72
+    for index in range(ELLIPSE_POINTS + 1):
+        angle = 2 * math.pi * index / ELLIPSE_POINTS
         xs.append(cx + radius_x * math.cos(angle))
         ys.append(cy + radius_y * math.sin(angle))
 
@@ -101,7 +110,7 @@ def label_position(start_x, start_y, end_x, end_y, is_left):
     middle_x = (start_x + end_x) / 2.0
     middle_y = (start_y + end_y) / 2.0
 
-    return middle_x + normal_x * 17, middle_y + normal_y * 17
+    return middle_x + normal_x * LABEL_OFFSET, middle_y + normal_y * LABEL_OFFSET
 
 
 def build_figure(nodes, positions, width, height):
@@ -137,7 +146,7 @@ def build_figure(nodes, positions, width, height):
         y=edge_y,
         mode='lines',
         line={
-            'color': '#111111',
+            'color': EDGE_COLOR,
             'width': 2
         },
         hoverinfo='skip',
@@ -172,12 +181,17 @@ def build_figure(nodes, positions, width, height):
             hoverinfo='text',
             showlegend=False,
         ))
+        background = None
+        if not node['leaf']:
+            background = style['face']
 
         figure.add_annotation(
             x=cx,
             y=cy,
-            text=format_text(node['title'], node['lines']),
+            text=format_text(shorten(node['title']), node['lines']),
             showarrow=False,
+            bgcolor=background,
+            borderpad=1,
             font={
                 'size': 11,
                 'color': style['text']
@@ -192,7 +206,7 @@ def build_figure(nodes, positions, width, height):
             showarrow=False,
             font={
                 'size': 12,
-                'color': '#444444'
+                'color': LABEL_COLOR
             },
         )
 
@@ -285,21 +299,21 @@ def build_figure(nodes, positions, width, height):
     return figure
 
 
-def build_tree_html(nodes):
+def build_tree_html(nodes, div_id='drzewo', include_js=True):
     state = {'slot': 0, 'depth': 0}
     positions = {}
     place(nodes, 0, 0, state, positions)
 
     levels = state['depth'] + 1
-    width = state['slot'] * (150 + 18) - 18 + 2 * 16
-    height = (levels - 1) * 128 + max(58, 70) + 2 * 16
+    width = state['slot'] * (NODE_W + GAP_X) - GAP_X + 2 * MARGIN
+    height = (levels - 1) * ROW + max(NODE_H, LEAF_H) + 2 * MARGIN
     figure = build_figure(nodes, positions, width, height)
 
     return figure.to_html(
         full_html=False,
-        include_plotlyjs=True,
+        include_plotlyjs=include_js,
         config=CONFIG,
         default_width='100%',
         default_height='100%',
-        div_id='drzewo',
+        div_id=div_id,
     )
