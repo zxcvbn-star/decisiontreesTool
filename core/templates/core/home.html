@@ -29,11 +29,10 @@
 <main class="page">
     <section class="card card-form">
         <h2>Parametry uczenia</h2>
-        <p class="help">Wybierz model z listy, zbiory danych i parametry, a potem kliknij Trenuj model.</p>
+        <p class="help">Wybierz model z listy, zbiór danych i parametry, a potem kliknij Trenuj model.</p>
         <form class="params-form" method="get" action="#wyniki" novalidate>
             {% if has_errors %}
-            <p class="form-error">Popraw zaznaczone pola. Do czasu poprawy wyświetlany jest wynik dla wartości
-                domyślnych.</p>
+            <p class="form-error">Popraw zaznaczone pola. Do czasu poprawy wyświetlany jest wynik dla wartości domyślnych.</p>
             {% endif %}
             <div class="field model-picker">
                 {{ form.model.label_tag }}
@@ -67,15 +66,11 @@
                             {{ form.dataset.errors }}
                             <small>{{ form.dataset.help_text }}</small>
                         </div>
-                        <button type="button" class="secondary preview-button" popovertarget="data-preview">Podgląd
-                            danych
-                        </button>
+                        <button type="button" class="secondary preview-button" popovertarget="data-preview">Podgląd danych</button>
                         <div id="data-preview" popover class="data-popup">
                             <div class="popup-head">
                                 <strong>Pierwsze 6 wierszy zbioru</strong>
-                                <button type="button" class="secondary" popovertarget="data-preview"
-                                        popovertargetaction="hide">Zamknij
-                                </button>
+                                <button type="button" class="secondary" popovertarget="data-preview" popovertargetaction="hide">Zamknij</button>
                             </div>
                             {% for preview in previews %}
                             <div class="preview-table" data-dataset="{{ preview.key }}">
@@ -83,20 +78,20 @@
                                 <div class="popup-scroll">
                                     <table class="preview">
                                         <thead>
-                                        <tr>
-                                            {% for column in preview.columns %}
-                                            <th>{{ column }}</th>
-                                            {% endfor %}
-                                        </tr>
+                                            <tr>
+                                                {% for column in preview.columns %}
+                                                <th>{{ column }}</th>
+                                                {% endfor %}
+                                            </tr>
                                         </thead>
                                         <tbody>
-                                        {% for row in preview.rows %}
-                                        <tr>
-                                            {% for cell in row %}
-                                            <td>{{ cell }}</td>
+                                            {% for row in preview.rows %}
+                                            <tr>
+                                                {% for cell in row %}
+                                                <td>{{ cell }}</td>
+                                                {% endfor %}
+                                            </tr>
                                             {% endfor %}
-                                        </tr>
-                                        {% endfor %}
                                         </tbody>
                                     </table>
                                 </div>
@@ -121,11 +116,9 @@
             </div>
             <div class="actions">
                 <button type="submit" class="train">Trenuj model</button>
-                <button type="submit" class="secondary" name="reset_params" value="1">Przywróć domyślne parametry
-                    modelu
-                </button>
-                <a class="reset" href="{% url 'home' %}">Przywróć wartości domyślne</a>
-                <span class="dirty-note">Zmieniono ustawienia. Kliknij Trenuj model, aby wytrenować model ponownie.</span>
+                <button type="reset" class="secondary">Przywróć poprzedni stan</button>
+                <a class="reset" href="{% url 'home' %}">Przywróć ustawienia domyślne</a>
+                <span class="dirty-note">Zmieniono ustawienia. Kliknij Trenuj model, aby wytrenować model ponownie, albo Przywróć poprzedni stan.</span>
             </div>
         </form>
     </section>
@@ -177,13 +170,14 @@
                 </section>
             </div>
             <section class="card card-tree">
-                <h2>Drzewo decyzyjne</h2>
-                <p class="caption">{{ result.tree_caption }}</p>
-                <p class="hint">Cały rysunek mieści się w oknie. Kółko myszy przybliża, przeciągnięcie przesuwa widok, a
-                    dwuklik przywraca cały widok. Najedź kursorem na węzeł lub liść, aby zobaczyć szczegóły.</p>
-                <div class="tree-window">
-                    {{ result.tree_html|safe }}
+                <h2>{{ result.tree_heading }}</h2>
+                <p class="hint">Cały rysunek mieści się w oknie. Kółko myszy przybliża, przeciągnięcie przesuwa widok, a dwuklik przywraca cały widok. Najedź kursorem na węzeł lub liść, aby zobaczyć szczegóły.</p>
+                {% for tree in result.trees %}
+                <p class="caption">{{ tree.caption }}</p>
+                <div class="tree-window {{ result.window_class }}">
+                    {{ tree.html|safe }}
                 </div>
+                {% endfor %}
             </section>
 
             <section class="card card-importances">

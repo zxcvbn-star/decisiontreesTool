@@ -77,6 +77,18 @@ def train_on_dataset(model_class, values, dataset_key, position):
     for label, value in info['extras']:
         result_pairs.append((label, value))
     importances, importances_note = importance_rows(data['feature_names'], model.feature_importances())
+    exported = model.export_trees()
+    trees = []
+    for index in range(len(exported)):
+        trees.append({
+            'caption': exported[index]['caption'],
+            'html': build_tree_html(exported[index]['nodes'], f'drzewo-{position}-{index}', position == 0 and index == 0),
+        })
+    tree_heading = 'Drzewo decyzyjne'
+    window_class = ''
+    if len(trees) > 1:
+        tree_heading = f'Drzewa decyzyjne ({len(trees)})'
+        window_class = 'many'
     anchor = 'wyniki'
     if position > 0:
         anchor = f'wyniki-{dataset_key}'
@@ -87,8 +99,9 @@ def train_on_dataset(model_class, values, dataset_key, position):
         'result_rows': make_rows(result_pairs),
         'importances': importances,
         'importances_note': importances_note,
-        'tree_caption': info['caption'],
-        'tree_html': build_tree_html(model.export_nodes(), f'drzewo-{position}', position == 0),
+        'tree_heading': tree_heading,
+        'window_class': window_class,
+        'trees': trees,
     }
 
 

@@ -8,6 +8,7 @@ class BaseTreeModel:
     algorithm_note = ''
     parameters = ()
     fixed_params = ()
+    single_caption = 'Pojedyncze drzewo modelu.'
 
     def __init__(self, params=None, random_state=42):
         if params is None:
@@ -58,10 +59,24 @@ class BaseTreeModel:
             index = total
         return index
 
-    def export_nodes(self):
-        nodes = self.build_nodes()
-        add_paths(nodes, 0)
-        return nodes
+    def displayed_range(self, total):
+        first = self.clamp_index(total)
+        count = int(self.params.get('trees_shown', 1))
+        if count < 1:
+            count = 1
+        last = first + count - 1
+        if last > total:
+            last = total
+        return first, last
+
+    def build_trees(self):
+        return [{'caption': self.single_caption, 'nodes': self.build_nodes()}]
+
+    def export_trees(self):
+        trees = self.build_trees()
+        for tree in trees:
+            add_paths(tree['nodes'], 0)
+        return trees
 
 
 def add_paths(nodes, root):

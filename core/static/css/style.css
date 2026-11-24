@@ -92,6 +92,14 @@ body {
     border-radius: 12px;
 }
 
+.tree-window.many {
+    height: 440px;
+}
+
+.tree-window + .caption {
+    margin-top: 14px;
+}
+
 .params-form {
     margin: 0;
 }
@@ -449,7 +457,7 @@ td {
         order: -1;
     }
 
-    .tree-window {
+    .tree-window, .tree-window.many {
         height: 420px;
     }
 }

@@ -20,9 +20,8 @@ CHOICE_MESSAGES = {
     'invalid_choice': 'Wybierz jedną z dostępnych opcji.',
 }
 DATASET_MESSAGES = {
-    'required': 'Zaznacz co najmniej jeden zbiór danych.',
+    'required': 'Wybierz zbiór danych.',
     'invalid_choice': 'Wybrano nieznany zbiór danych.',
-    'invalid_list': 'Wybierz zbiory danych z listy.',
 }
 
 DEFAULT_TEST_SIZE = 20
@@ -79,18 +78,13 @@ def with_defaults(data):
         values['test_size'] = str(DEFAULT_TEST_SIZE)
     if 'random_state' not in values:
         values['random_state'] = str(DEFAULT_RANDOM_STATE)
-    reset = selected in MODELS and bool(values.get('reset_params'))
     for model_class in MODEL_CLASSES:
         for spec in model_class.parameters:
             name = field_name(model_class.key, spec['name'])
             missing = name not in values
             empty = values.get(name, '') == ''
-            use_default = missing or (empty and model_class.key != selected)
-            if reset and model_class.key == selected:
-                use_default = True
-            if use_default:
+            if missing or (empty and model_class.key != selected):
                 values[name] = str(spec['default'])
-    values.pop('reset_params', None)
     return values
 
 

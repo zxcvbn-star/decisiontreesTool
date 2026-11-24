@@ -68,16 +68,16 @@ def describe_class_node(estimator, tree, node_id, feature_names, class_names, im
 
 def describe_value_node(tree, node_id, feature_names, impurity_name):
     samples = int(tree.n_node_samples[node_id])
-    impurity = round(float(tree.impurity[node_id]), 4)
+    impurity = round(float(tree.impurity[node_id]), 4) + 0.0
     value = float(tree.value[node_id][0][0])
     if tree.children_left[node_id] == -1:
         return {
             'leaf': True,
-            'title': f'{value:.3f}',
+            'title': f'{round(value, 3) + 0.0:.3f}',
             'lines': [f'n = {samples}'],
             'hover_title': 'Liść',
             'hover_lines': [
-                f'Wartość liścia: {value:.4f}',
+                f'Wartość liścia: {round(value, 4) + 0.0:.4f}',
                 'Ta wartość jest dodawana do wyniku klasy w całym zespole',
                 f'Próbek treningowych: {samples}',
                 f'Błąd ({impurity_name}): {impurity}',
@@ -95,7 +95,7 @@ def describe_value_node(tree, node_id, feature_names, impurity_name):
             f'Pytanie: czy {feature} <= {threshold}?',
             'Tak: próbka idzie w lewo, nie: w prawo',
             f'Próbek treningowych: {samples}',
-            f'Średnia wartość w węźle: {value:.4f}',
+            f'Średnia wartość w węźle: {round(value, 4) + 0.0:.4f}',
             f'Błąd ({impurity_name}): {impurity}',
         ],
         'children': split_children(tree, node_id, feature, threshold),
@@ -123,3 +123,30 @@ def tree_info(estimator):
         'leaves': estimator.get_n_leaves(),
         'depth': estimator.get_depth(),
     }
+
+
+def single_tree_rows(estimator):
+    info = tree_info(estimator)
+    return [
+        ('Liczba węzłów drzewa', info['nodes']),
+        ('Liczba liści drzewa', info['leaves']),
+        ('Głębokość drzewa', info['depth']),
+    ]
+
+
+def ensemble_rows(estimators):
+    nodes = 0
+    leaves = 0
+    depth = 0
+    for estimator in estimators:
+        info = tree_info(estimator)
+        nodes = nodes + info['nodes']
+        leaves = leaves + info['leaves']
+        if info['depth'] > depth:
+            depth = info['depth']
+    count = len(estimators)
+    return [
+        ('Średnia liczba węzłów w drzewie', f'{nodes / count:.1f}'),
+        ('Średnia liczba liści w drzewie', f'{leaves / count:.1f}'),
+        ('Największa głębokość drzewa', depth),
+    ]
