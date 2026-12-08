@@ -1,7 +1,7 @@
 from sklearn.ensemble import RandomForestClassifier
 
 from ..model import BaseTreeModel
-from ..sklearn_nodes import build_nodes_from_estimator, tree_info
+from ..sklearn_nodes import build_nodes_from_estimator, ensemble_rows
 
 
 class SklearnRandomForest(BaseTreeModel):
@@ -9,7 +9,7 @@ class SklearnRandomForest(BaseTreeModel):
     name = 'Las losowy (Random Forest)'
     description = (
         'Zespół wielu drzew uczonych na losowych próbkach danych. '
-        'Wynik to głosowanie wszystkich drzew. Na wykresie widać jedno wybrane drzewo lasu.'
+        'Wynik to głosowanie wszystkich drzew. Na wykresie widać kilka kolejnych drzew lasu.'
     )
     estimator_name = 'RandomForestClassifier'
     library = 'scikit-learn'
@@ -17,7 +17,8 @@ class SklearnRandomForest(BaseTreeModel):
     algorithm_note = (
         "Las losowy uczy wiele drzew CART. Każde drzewo widzi inną, losową próbkę danych (bootstrap), a przy każdym "
         "podziale rozważa tylko losowy podzbiór cech. Ostateczną klasę wybierają wszystkie drzewa przez głosowanie, "
-        "co zmniejsza ryzyko przeuczenia pojedynczego drzewa. Na wykresie pokazane jest jedno, wybrane suwakiem drzewo lasu."
+        "co zmniejsza ryzyko przeuczenia pojedynczego drzewa. Na wykresie widać kilka kolejnych drzew lasu, więc można "
+        "porównać, jak bardzo różnią się od siebie."
     )
     parameters = (
         {
@@ -65,13 +66,22 @@ class SklearnRandomForest(BaseTreeModel):
             'help': 'Najmniejsza dozwolona liczba próbek w liściu (1 do 20).',
         },
         {
+            'name': 'trees_shown',
+            'label': 'Liczba wyświetlanych drzew',
+            'kind': 'int',
+            'min': 1,
+            'max': 6,
+            'default': 3,
+            'help': 'Ile kolejnych drzew lasu pokazać na stronie (1 do 6).',
+        },
+        {
             'name': 'tree_index',
-            'label': 'Wyświetlane drzewo (numer)',
+            'label': 'Pierwsze wyświetlane drzewo (numer)',
             'kind': 'int',
             'min': 1,
             'max': 200,
             'default': 1,
-            'help': 'Które drzewo lasu pokazać na wykresie (1 do 200, ale nie więcej niż liczba drzew).',
+            'help': 'Od którego drzewa lasu zacząć (1 do 200, ale nie więcej niż liczba drzew).',
         },
     )
 
@@ -85,24 +95,29 @@ class SklearnRandomForest(BaseTreeModel):
             random_state=self.random_state,
         )
 
-    def displayed(self):
-        total = len(self.estimator.estimators_)
-        index = self.clamp_index(total)
-        return self.estimator.estimators_[index - 1], index, total
-
     def structure_info(self):
-        member, index, total = self.displayed()
-        info = tree_info(member)
-        info['caption'] = f'Wyświetlane drzewo {index} z {total} w lesie.'
-        info['extras'] = [('Liczba drzew w lesie', total), ('Wyświetlane drzewo', f'{index} z {total}')]
-        return info
+        members = self.estimator.estimators_
+        total = len(members)
+        first, last = self.displayed_range(total)
+        rows = [
+            ('Liczba drzew w lesie', total),
+            ('Wyświetlane drzewa', f'od {first} do {last} z {total}'),
+        ]
+        rows.extend(ensemble_rows(members))
+        return {'rows': rows}
 
-    def build_nodes(self):
-        member, index, total = self.displayed()
-        return build_nodes_from_estimator(
-            member,
-            self.feature_names,
-            self.class_names,
-            self.params['criterion'],
-            [f'Drzewo lasu: {index} z {total}'],
-        )
+    def build_trees(self):
+        members = self.estimator.estimators_
+        total = len(members)
+        first, last = self.displayed_range(total)
+        trees = []
+        for index in range(first, last + 1):
+            nodes = build_nodes_from_estimator(
+                members[index - 1],
+                self.feature_names,
+                self.class_names,
+                self.params['criterion'],
+                [f'Drzewo lasu: {index} z {total}'],
+            )
+            trees.append({'caption': f'Drzewo {index} z {total} w lesie.', 'nodes': nodes})
+        return trees

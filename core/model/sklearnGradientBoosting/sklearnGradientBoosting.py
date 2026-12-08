@@ -1,7 +1,7 @@
 from sklearn.ensemble import GradientBoostingClassifier
 
 from ..model import BaseTreeModel
-from ..sklearn_nodes import build_nodes_from_estimator, tree_info
+from ..sklearn_nodes import build_nodes_from_estimator, ensemble_rows
 
 
 class SklearnGradientBoosting(BaseTreeModel):
@@ -9,7 +9,7 @@ class SklearnGradientBoosting(BaseTreeModel):
     name = 'Wzmacnianie gradientowe (Gradient Boosted Trees)'
     description = (
         'Zespół drzew budowanych kolejno, z których każde poprawia błędy poprzednich. '
-        'Na wykresie widać jedno wybrane drzewo regresyjne zespołu.'
+        'Na wykresie widać kilka kolejnych drzew regresyjnych zespołu.'
     )
     estimator_name = 'GradientBoostingClassifier'
     library = 'scikit-learn'
@@ -17,7 +17,7 @@ class SklearnGradientBoosting(BaseTreeModel):
     algorithm_note = (
         "Wzmacnianie gradientowe buduje drzewa kolejno: każde następne uczy się poprawiać błędy dotychczasowego zespołu. "
         "Dla każdej klasy w każdym etapie powstaje osobne, płytkie drzewo regresyjne, a ich wyniki są sumowane i przeliczane "
-        "na prawdopodobieństwa. Liście pokazanego drzewa nie zawierają klas, tylko wartości, o które zmienia się wynik danej klasy. "
+        "na prawdopodobieństwa. Liście pokazanych drzew nie zawierają klas, tylko wartości, o które zmienia się wynik danej klasy. "
         "Współczynnik uczenia określa, jak mocno każde drzewo wpływa na wynik."
     )
     parameters = (
@@ -59,13 +59,22 @@ class SklearnGradientBoosting(BaseTreeModel):
             'help': 'Najmniejsza dozwolona liczba próbek w liściu (1 do 20).',
         },
         {
+            'name': 'trees_shown',
+            'label': 'Liczba wyświetlanych drzew',
+            'kind': 'int',
+            'min': 1,
+            'max': 6,
+            'default': 3,
+            'help': 'Ile kolejnych drzew zespołu pokazać na stronie (1 do 6).',
+        },
+        {
             'name': 'tree_index',
-            'label': 'Wyświetlane drzewo (numer)',
+            'label': 'Pierwsze wyświetlane drzewo (numer)',
             'kind': 'int',
             'min': 1,
             'max': 300,
             'default': 1,
-            'help': 'Które drzewo zespołu pokazać (1 do 300, ale nie więcej niż etapy razy klasy). Kolejność: etap po etapie, w każdym klasy po kolei.',
+            'help': 'Od którego drzewa zacząć (1 do 300, ale nie więcej niż etapy razy klasy). Kolejność: etap po etapie, w każdym klasy po kolei.',
         },
     )
 
@@ -78,36 +87,47 @@ class SklearnGradientBoosting(BaseTreeModel):
             random_state=self.random_state,
         )
 
-    def displayed(self):
+    def all_members(self):
         stages = self.estimator.estimators_
-        per_stage = stages.shape[1]
-        total = stages.shape[0] * per_stage
-        index = self.clamp_index(total)
-        stage = (index - 1) // per_stage
-        class_index = (index - 1) % per_stage
+        members = []
+        for stage in range(stages.shape[0]):
+            for class_index in range(stages.shape[1]):
+                members.append(stages[stage, class_index])
+        return members
+
+    def class_label(self, class_index, per_stage):
         if per_stage == 1:
-            class_label = self.class_names[1]
-        else:
-            class_label = self.class_names[class_index]
-        return stages[stage, class_index], index, total, stage + 1, class_label
+            return self.class_names[1]
+        return self.class_names[class_index]
 
     def structure_info(self):
-        member, index, total, stage, class_label = self.displayed()
-        info = tree_info(member)
-        info['caption'] = f'Wyświetlane drzewo {index} z {total}: etap {stage}, klasa {class_label}.'
-        info['extras'] = [
+        members = self.all_members()
+        total = len(members)
+        first, last = self.displayed_range(total)
+        rows = [
+            ('Liczba etapów boostingu', self.params['n_estimators']),
             ('Liczba drzew w zespole', total),
-            ('Wyświetlane drzewo', f'{index} z {total}'),
-            ('Etap i klasa drzewa', f'{stage}, {class_label}'),
+            ('Wyświetlane drzewa', f'od {first} do {last} z {total}'),
         ]
-        return info
+        rows.extend(ensemble_rows(members))
+        return {'rows': rows}
 
-    def build_nodes(self):
-        member, index, total, stage, class_label = self.displayed()
-        return build_nodes_from_estimator(
-            member,
-            self.feature_names,
-            self.class_names,
-            member.criterion,
-            [f'Drzewo zespołu: {index} z {total} (etap {stage}, klasa {class_label})'],
-        )
+    def build_trees(self):
+        members = self.all_members()
+        total = len(members)
+        per_stage = self.estimator.estimators_.shape[1]
+        first, last = self.displayed_range(total)
+        trees = []
+        for index in range(first, last + 1):
+            stage = (index - 1) // per_stage + 1
+            label = self.class_label((index - 1) % per_stage, per_stage)
+            member = members[index - 1]
+            nodes = build_nodes_from_estimator(
+                member,
+                self.feature_names,
+                self.class_names,
+                member.criterion,
+                [f'Drzewo zespołu: {index} z {total} (etap {stage}, klasa {label})'],
+            )
+            trees.append({'caption': f'Drzewo {index} z {total}: etap {stage}, klasa {label}.', 'nodes': nodes})
+        return trees

@@ -256,16 +256,16 @@ def build_figure(nodes, positions, width, height):
 
     figure.update_layout(
         autosize=True,
-        margin={'l': 0, 'r': 0, 't': 0, 'b': 0},
-        paper_bgcolor='pink',
+        margin={'l': 0, 'r': 0, 't': 36, 'b': 0},
+        paper_bgcolor='white',
         plot_bgcolor='white',
         showlegend=True,
         legend={
             'orientation': 'h',
-            'x': 0.01,
-            'y': 0.99,
+            'x': 0,
+            'y': 1,
             'xanchor': 'left',
-            'yanchor': 'top',
+            'yanchor': 'bottom',
             'bgcolor': 'rgba(255,255,255,0.92)',
             'bordercolor': '#d9d9d9',
             'borderwidth': 1,

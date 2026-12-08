@@ -70,11 +70,8 @@ def train_on_dataset(model_class, values, dataset_key, position):
     result_pairs = [
         ('Dokładność treningowa', f'{train_accuracy:.2f}%'),
         ('Dokładność testowa', f'{test_accuracy:.2f}%'),
-        ('Liczba węzłów drzewa', info['nodes']),
-        ('Liczba liści drzewa', info['leaves']),
-        ('Głębokość drzewa', info['depth']),
     ]
-    for label, value in info['extras']:
+    for label, value in info['rows']:
         result_pairs.append((label, value))
     importances, importances_note = importance_rows(data['feature_names'], model.feature_importances())
     exported = model.export_trees()

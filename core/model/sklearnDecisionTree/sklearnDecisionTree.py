@@ -1,7 +1,7 @@
 from sklearn.tree import DecisionTreeClassifier
 
 from ..model import BaseTreeModel
-from ..sklearn_nodes import build_nodes_from_estimator, tree_info
+from ..sklearn_nodes import build_nodes_from_estimator, single_tree_rows
 
 
 class SklearnDecisionTree(BaseTreeModel):
@@ -67,10 +67,7 @@ class SklearnDecisionTree(BaseTreeModel):
         )
 
     def structure_info(self):
-        info = tree_info(self.estimator)
-        info['caption'] = 'Pojedyncze drzewo modelu.'
-        info['extras'] = []
-        return info
+        return {'rows': single_tree_rows(self.estimator)}
 
     def build_nodes(self):
         return build_nodes_from_estimator(
