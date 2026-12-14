@@ -26,7 +26,7 @@ class SklearnDecisionTree(BaseTreeModel):
             'kind': 'choice',
             'default': 'gini',
             'choices': (('gini', 'Gini'), ('entropy', 'Entropia'), ('log_loss', 'Log loss')),
-            'help': 'Miara, według której drzewo ocenia jakość podziału węzła.',
+            'help': 'Miara, według której drzewo wybiera najlepszy podział w węźle. Gini i entropia oceniają, jak bardzo podział porządkuje klasy (im czystsze gałęzie, tym lepiej), a log loss daje podobny efekt liczony przez stratę logarytmiczną.',
         },
         {
             'name': 'max_depth',
@@ -35,7 +35,7 @@ class SklearnDecisionTree(BaseTreeModel):
             'min': 1,
             'max': 10,
             'default': 3,
-            'help': 'Liczba poziomów drzewa (1 do 10). Większa wartość zwiększa ryzyko przeuczenia.',
+            'help': 'Największa dozwolona liczba kolejnych podziałów od korzenia do liścia. Płytkie drzewo jest prostsze i czytelniejsze, ale może niedopasować się do danych. Głębokie dopasowuje się dokładniej, lecz łatwiej się przeucza.',
         },
         {
             'name': 'min_samples_split',
@@ -44,7 +44,7 @@ class SklearnDecisionTree(BaseTreeModel):
             'min': 2,
             'max': 40,
             'default': 2,
-            'help': 'Węzeł z mniejszą liczbą próbek nie będzie już dzielony (2 do 40).',
+            'help': 'Najmniejsza liczba próbek, jaką musi mieć węzeł, żeby można było go jeszcze podzielić. Większa wartość zatrzymuje podziały wcześniej i upraszcza drzewo.',
         },
         {
             'name': 'min_samples_leaf',
@@ -53,7 +53,7 @@ class SklearnDecisionTree(BaseTreeModel):
             'min': 1,
             'max': 20,
             'default': 1,
-            'help': 'Najmniejsza dozwolona liczba próbek w liściu (1 do 20).',
+            'help': 'Najmniejsza liczba próbek, która musi zostać w każdym liściu po podziale. Większa wartość wygładza drzewo i ogranicza liście z pojedynczymi próbkami, które sprzyjają przeuczeniu.',
         },
     )
 

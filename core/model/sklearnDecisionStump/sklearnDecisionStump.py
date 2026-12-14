@@ -26,7 +26,7 @@ class SklearnDecisionStump(BaseTreeModel):
             'kind': 'choice',
             'default': 'gini',
             'choices': (('gini', 'Gini'), ('entropy', 'Entropia'), ('log_loss', 'Log loss')),
-            'help': 'Miara, według której pniak ocenia jakość podziału.',
+            'help': 'Miara, według której pniak wybiera jedyny podział. Gini i entropia oceniają, jak bardzo podział porządkuje klasy, a log loss daje podobny efekt liczony przez stratę logarytmiczną.',
         },
         {
             'name': 'min_samples_leaf',
@@ -35,7 +35,7 @@ class SklearnDecisionStump(BaseTreeModel):
             'min': 1,
             'max': 20,
             'default': 1,
-            'help': 'Najmniejsza dozwolona liczba próbek w liściu (1 do 20).',
+            'help': 'Najmniejsza liczba próbek, która musi zostać w każdym z dwóch liści. Większa wartość wymusza bardziej wyważony podział.',
         },
     )
     fixed_params = (('max_depth', 1),)

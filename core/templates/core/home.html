@@ -4,8 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#547cff">
     <title>Drzewa decyzyjne</title>
     <link rel="icon" href="data:,">
+    <script>document.documentElement.classList.add('js');document.documentElement.dataset.tab=location.hash==='#opis'?'opis':'model';</script>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <style>
         @supports selector(:has(*)) {
@@ -19,25 +22,35 @@
             {% endfor %}
         }
     </style>
+    <script src="{% static 'js/controls.js' %}" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Przejdź do treści</a>
 <header class="topbar">
     <h1>Nauczone drzewo decyzyjne</h1>
-    <h2>{{ subtitle }}</h2>
+    <p class="subtitle">{{ subtitle }}</p>
 </header>
 
-<main class="page">
-    <section class="card card-form">
-        <h2>Parametry uczenia</h2>
-        <p class="help">Wybierz model z listy, zbiór danych i parametry, a potem kliknij Trenuj model.</p>
+<main id="main" class="page" tabindex="-1">
+    <div class="tablist" role="tablist" aria-label="Widok strony">
+        <button type="button" class="tab" role="tab" id="tab-model" data-tab="model" aria-controls="panel-model" aria-selected="true">Model</button>
+        <button type="button" class="tab" role="tab" id="tab-opis" data-tab="opis" aria-controls="panel-opis" aria-selected="false" tabindex="-1">Opis</button>
+    </div>
+
+
+    <section class="card card-form" aria-labelledby="form-title">
+        <h2 id="form-title">Parametry uczenia</h2>
+        <p class="help">Wybierz model z listy, zbiór danych i parametry, a potem kliknij Trenuj model. Pod polami widać zakresy wartości (zakładka Model) albo opisy działania pól (zakładka Opis).</p>
         <form class="params-form" method="get" action="#wyniki" novalidate>
             {% if has_errors %}
-            <p class="form-error">Popraw zaznaczone pola. Do czasu poprawy wyświetlany jest wynik dla wartości domyślnych.</p>
+            <p class="form-error" role="alert">Popraw zaznaczone pola. Do czasu poprawy wyświetlany jest wynik dla wartości domyślnych.</p>
             {% endif %}
             <div class="field model-picker">
                 {{ form.model.label_tag }}
                 {{ form.model }}
                 {{ form.model.errors }}
+                <small class="field-hint field-range" id="{{ form.model.auto_id }}_range">{{ form.model.field.range_text }}</small>
+                <small class="field-hint field-purpose" id="{{ form.model.auto_id }}_purpose">{{ form.model.field.purpose }}</small>
             </div>
             <div class="form-layout">
                 <div class="models">
@@ -51,7 +64,8 @@
                                 {{ field.label_tag }}
                                 {{ field }}
                                 {{ field.errors }}
-                                <small>{{ field.help_text }}</small>
+                                <small class="field-hint field-range" id="{{ field.auto_id }}_range">{{ field.field.range_text }}</small>
+                                <small class="field-hint field-purpose" id="{{ field.auto_id }}_purpose">{{ field.field.purpose }}</small>
                             </div>
                             {% endfor %}
                         </div>
@@ -64,10 +78,11 @@
                         <div class="field">
                             {{ form.dataset }}
                             {{ form.dataset.errors }}
-                            <small>{{ form.dataset.help_text }}</small>
+                            <small class="field-hint field-range" id="{{ form.dataset.auto_id }}_range">{{ form.dataset.field.range_text }}</small>
+                            <small class="field-hint field-purpose" id="{{ form.dataset.auto_id }}_purpose">{{ form.dataset.field.purpose }}</small>
                         </div>
                         <button type="button" class="secondary preview-button" popovertarget="data-preview">Podgląd danych</button>
-                        <div id="data-preview" popover class="data-popup">
+                        <div id="data-preview" popover class="data-popup" role="dialog" aria-label="Podgląd danych">
                             <div class="popup-head">
                                 <strong>Pierwsze 6 wierszy zbioru</strong>
                                 <button type="button" class="secondary" popovertarget="data-preview" popovertargetaction="hide">Zamknij</button>
@@ -75,12 +90,12 @@
                             {% for preview in previews %}
                             <div class="preview-table" data-dataset="{{ preview.key }}">
                                 <p class="popup-title">{{ preview.name }}</p>
-                                <div class="popup-scroll">
+                                <div class="popup-scroll" tabindex="0" role="region" aria-label="Tabela: {{ preview.name }}">
                                     <table class="preview">
                                         <thead>
                                             <tr>
                                                 {% for column in preview.columns %}
-                                                <th>{{ column }}</th>
+                                                <th scope="col">{{ column }}</th>
                                                 {% endfor %}
                                             </tr>
                                         </thead>
@@ -107,7 +122,8 @@
                                 {{ field.label_tag }}
                                 {{ field }}
                                 {{ field.errors }}
-                                <small>{{ field.help_text }}</small>
+                                <small class="field-hint field-range" id="{{ field.auto_id }}_range">{{ field.field.range_text }}</small>
+                                <small class="field-hint field-purpose" id="{{ field.auto_id }}_purpose">{{ field.field.purpose }}</small>
                             </div>
                             {% endfor %}
                         </div>
@@ -123,88 +139,203 @@
         </form>
     </section>
 
-    {% for result in results %}
-    <section class="dataset" id="{{ result.anchor }}">
-        <h2 class="dataset-title">{{ result.title }}</h2>
-        <section class="card card-results">
-            <table>
-                <tbody>
-                {% for row in result.result_rows %}
-                <tr>
-                    <th>{{ row.label }}</th>
-                    <td>{{ row.value }}</td>
-                </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </section>
-
-        <div class="dataset-grid">
-            <div class="side-column">
-                <section class="card card-data">
-                    <h2>Dane użyte do uczenia</h2>
-                    <table>
-                        <tbody>
-                        {% for row in result.data_rows %}
-                        <tr>
-                            <th>{{ row.label }}</th>
-                            <td>{{ row.value }}</td>
-                        </tr>
+    <div class="tabs">
+        <div class="tabpanel" role="tabpanel" id="panel-model" aria-labelledby="tab-model">
+            <h2 class="panel-title">Model</h2>
+            {% for result in results %}
+            <section class="dataset" id="{{ result.anchor }}" aria-labelledby="dataset-title-{{ forloop.counter }}">
+                <h2 class="dataset-title" id="dataset-title-{{ forloop.counter }}">{{ result.title }}</h2>
+                <section aria-label="Wyniki uczenia">
+                    <dl class="stats">
+                        {% for row in result.result_rows %}
+                        <div>
+                            <dt>{{ row.label }}</dt>
+                            <dd>{{ row.value }}</dd>
+                        </div>
                         {% endfor %}
-                        </tbody>
-                    </table>
+                    </dl>
                 </section>
 
-                <section class="card card-params">
-                    <h2>Parametry modelu</h2>
-                    <table>
-                        <tbody>
-                        {% for row in param_rows %}
-                        <tr>
-                            <th>{{ row.label }}</th>
-                            <td>{{ row.value }}</td>
-                        </tr>
+                <div class="dataset-grid">
+                    <section class="card card-tree" aria-labelledby="tree-title-{{ forloop.counter }}">
+                        <h2 id="tree-title-{{ forloop.counter }}">{{ result.tree_heading }}</h2>
+                        <p class="hint">Cały rysunek mieści się w oknie. Kółko myszy przybliża, przeciągnięcie przesuwa widok, a dwuklik przywraca cały widok. Najedź kursorem na węzeł lub liść, aby zobaczyć szczegóły. Pełny opis drzewa tekstem znajdziesz pod każdym wykresem.</p>
+                        {% for tree in result.trees %}
+                        <figure class="tree-figure">
+                            <figcaption class="caption">{{ tree.caption }}</figcaption>
+                            <div class="tree-window {{ result.window_class }}" role="group" aria-label="Wykres drzewa. {{ tree.caption }} Opis tekstowy znajduje się pod wykresem.">
+                                {{ tree.html|safe }}
+                            </div>
+                            <details class="outline">
+                                <summary>Opis tekstowy drzewa</summary>
+                                {{ tree.outline|safe }}
+                            </details>
+                        </figure>
                         {% endfor %}
-                        </tbody>
-                    </table>
-                </section>
-            </div>
-            <section class="card card-tree">
-                <h2>{{ result.tree_heading }}</h2>
-                <p class="hint">Cały rysunek mieści się w oknie. Kółko myszy przybliża, przeciągnięcie przesuwa widok, a dwuklik przywraca cały widok. Najedź kursorem na węzeł lub liść, aby zobaczyć szczegóły.</p>
-                {% for tree in result.trees %}
-                <p class="caption">{{ tree.caption }}</p>
-                <div class="tree-window {{ result.window_class }}">
-                    {{ tree.html|safe }}
+                    </section>
+
+                    <div class="side-column">
+                        <section class="card card-data" aria-labelledby="data-title-{{ forloop.counter }}">
+                            <h2 id="data-title-{{ forloop.counter }}">Dane użyte do uczenia</h2>
+                            <dl class="kv">
+                                {% for row in result.data_rows %}
+                                <div>
+                                    <dt>{{ row.label }}</dt>
+                                    <dd>{{ row.value }}</dd>
+                                </div>
+                                {% endfor %}
+                            </dl>
+                        </section>
+
+                        <section class="card card-params" aria-labelledby="params-title-{{ forloop.counter }}">
+                            <h2 id="params-title-{{ forloop.counter }}">Parametry modelu</h2>
+                            <dl class="kv">
+                                {% for row in param_rows %}
+                                <div>
+                                    <dt>{{ row.label }}</dt>
+                                    <dd>{{ row.value }}</dd>
+                                </div>
+                                {% endfor %}
+                            </dl>
+                        </section>
+                    </div>
+
+                    <section class="card card-importances" aria-labelledby="imp-title-{{ forloop.counter }}">
+                        <h2 id="imp-title-{{ forloop.counter }}">Ważność cech</h2>
+                        <ul class="bars">
+                            {% for item in result.importances %}
+                            <li>
+                                <span class="bar-name">{{ item.name }}</span>
+                                <span class="bar-value">{{ item.percent }}%</span>
+                                <span class="bar-track" aria-hidden="true"><i style="--w: {{ item.width }}%"></i></span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        <small class="under">{{ result.importances_note }}</small>
+                    </section>
                 </div>
+            </section>
+            {% endfor %}
+        </div>
+
+        <div class="tabpanel" role="tabpanel" id="panel-opis" aria-labelledby="tab-opis">
+            <h2 class="panel-title">Opis</h2>
+
+            <section class="card" aria-labelledby="help-model-title">
+                <h3 id="help-model-title">Wybrany model: {{ selected_model_name }}</h3>
+                <p class="note">{{ selected_description }}</p>
+                <p class="note"><strong>{{ algorithm_title }}.</strong> {{ algorithm_note }}</p>
+            </section>
+
+            <section class="card" aria-labelledby="help-params-title">
+                <h3 id="help-params-title">Parametry modeli</h3>
+                <p class="help">Wybrany model jest rozwinięty. Pozostałe modele możesz rozwinąć, aby porównać ich parametry.</p>
+                {% for model in help.models %}
+                <details class="model-help" {{ model.open_attr }}>
+                    <summary>{{ model.name }}</summary>
+                    <p class="note">{{ model.description }}</p>
+                    <dl class="help-list">
+                        {% for param in model.params %}
+                        <div>
+                            <dt>{{ param.label }} <code>{{ param.name }}</code></dt>
+                            <dd>
+                                <p>{{ param.purpose }}</p>
+                                <p class="muted">{{ param.range }}</p>
+                            </dd>
+                        </div>
+                        {% endfor %}
+                    </dl>
+                </details>
                 {% endfor %}
             </section>
 
-            <section class="card card-importances">
-                <h2>Ważność cech</h2>
-                <table>
-                    <tbody>
-                    {% for item in result.importances %}
-                    <tr>
-                        <th>{{ item.name }}</th>
-                        <td>{{ item.percent }}%</td>
-                        <td class="bar-cell">
-                            <div class="bar" style="width: {{ item.width }}%;"></div>
-                        </td>
-                    </tr>
+            <section class="card" aria-labelledby="help-data-title">
+                <h3 id="help-data-title">Dane i podział</h3>
+                <dl class="help-list">
+                    {% for item in help.selects %}
+                    <div>
+                        <dt>{{ item.label }}</dt>
+                        <dd><p>{{ item.text }}</p></dd>
+                    </div>
                     {% endfor %}
-                    </tbody>
-                </table>
-                <small class="under">{{ result.importances_note }}</small>
+                    {% for param in help.split %}
+                    <div>
+                        <dt>{{ param.label }} <code>{{ param.name }}</code></dt>
+                        <dd>
+                            <p>{{ param.purpose }}</p>
+                            <p class="muted">{{ param.range }}</p>
+                        </dd>
+                    </div>
+                    {% endfor %}
+                </dl>
+                <h4 class="help-subtitle">Dostępne zbiory danych</h4>
+                <dl class="help-list">
+                    {% for dataset in help.datasets %}
+                    <div>
+                        <dt>{{ dataset.name }}</dt>
+                        <dd>
+                            <p>{{ dataset.description }}</p>
+                            <p class="muted">{{ dataset.info }}</p>
+                        </dd>
+                    </div>
+                    {% endfor %}
+                </dl>
+                <h4 class="help-subtitle">Karta "Dane użyte do uczenia"</h4>
+                <dl class="help-list">
+                    {% for item in help.data %}
+                    <div>
+                        <dt>{{ item.label }}</dt>
+                        <dd><p>{{ item.text }}</p></dd>
+                    </div>
+                    {% endfor %}
+                </dl>
+            </section>
+
+            <section class="card" aria-labelledby="help-results-title">
+                <h3 id="help-results-title">Wyniki</h3>
+                <dl class="help-list">
+                    {% for item in help.results %}
+                    <div>
+                        <dt>{{ item.label }}</dt>
+                        <dd><p>{{ item.text }}</p></dd>
+                    </div>
+                    {% endfor %}
+                    <div>
+                        <dt>Parametry modelu</dt>
+                        <dd><p>{{ help.param_table }}</p></dd>
+                    </div>
+                    <div>
+                        <dt>Ważność cech</dt>
+                        <dd><p>{{ help.importance }}</p></dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="card" aria-labelledby="help-tree-title">
+                <h3 id="help-tree-title">Wykres drzewa</h3>
+                <dl class="help-list">
+                    {% for item in help.tree %}
+                    <div>
+                        <dt>{{ item.label }}</dt>
+                        <dd><p>{{ item.text }}</p></dd>
+                    </div>
+                    {% endfor %}
+                </dl>
+            </section>
+
+            <section class="card" aria-labelledby="help-controls-title">
+                <h3 id="help-controls-title">Przyciski i sterowanie</h3>
+                <dl class="help-list">
+                    {% for item in help.controls %}
+                    <div>
+                        <dt>{{ item.label }}</dt>
+                        <dd><p>{{ item.text }}</p></dd>
+                    </div>
+                    {% endfor %}
+                </dl>
             </section>
         </div>
-    </section>
-    {% endfor %}
-
-    <section class="card card-note">
-        <h2>{{ algorithm_title }}</h2>
-        <p class="note">{{ algorithm_note }}</p>
-    </section>
+    </div>
 </main>
 </body>
 </html>

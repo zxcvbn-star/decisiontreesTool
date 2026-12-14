@@ -28,7 +28,7 @@ class SklearnGradientBoosting(BaseTreeModel):
             'min': 1,
             'max': 100,
             'default': 30,
-            'help': 'Ile etapów ma zespół (1 do 100). W każdym etapie powstaje po jednym drzewie na klasę.',
+            'help': 'Liczba etapów boostingu. W każdym etapie powstaje po jednym drzewie regresyjnym na klasę, a każde poprawia błędy dotychczasowego zespołu. Więcej etapów dopasowuje model dokładniej, ale wydłuża uczenie.',
         },
         {
             'name': 'learning_rate',
@@ -38,7 +38,7 @@ class SklearnGradientBoosting(BaseTreeModel):
             'max': 1.0,
             'step': 0.01,
             'default': 0.1,
-            'help': 'Jak mocno każde drzewo zmienia wynik (0.01 do 1).',
+            'help': 'Jak mocno każde nowe drzewo zmienia wynik zespołu. Mała wartość uczy ostrożniej i zwykle wymaga więcej etapów, duża uczy szybko, ale łatwiej się przeucza.',
         },
         {
             'name': 'max_depth',
@@ -47,7 +47,7 @@ class SklearnGradientBoosting(BaseTreeModel):
             'min': 1,
             'max': 6,
             'default': 3,
-            'help': 'Liczba poziomów każdego drzewa (1 do 6).',
+            'help': 'Największa dozwolona liczba kolejnych podziałów w każdym drzewie zespołu. W boostingu zwykle używa się płytkich drzew.',
         },
         {
             'name': 'min_samples_leaf',
@@ -56,7 +56,7 @@ class SklearnGradientBoosting(BaseTreeModel):
             'min': 1,
             'max': 20,
             'default': 1,
-            'help': 'Najmniejsza dozwolona liczba próbek w liściu (1 do 20).',
+            'help': 'Najmniejsza liczba próbek w każdym liściu każdego drzewa. Większa wartość wygładza drzewa i ogranicza przeuczenie.',
         },
         {
             'name': 'trees_shown',
@@ -65,7 +65,7 @@ class SklearnGradientBoosting(BaseTreeModel):
             'min': 1,
             'max': 6,
             'default': 3,
-            'help': 'Ile kolejnych drzew zespołu pokazać na stronie (1 do 6).',
+            'help': 'Ile kolejnych drzew zespołu narysować na stronie. To ustawienie dotyczy tylko wyświetlania i nie zmienia samego modelu.',
         },
         {
             'name': 'tree_index',
@@ -74,7 +74,7 @@ class SklearnGradientBoosting(BaseTreeModel):
             'min': 1,
             'max': 300,
             'default': 1,
-            'help': 'Od którego drzewa zacząć (1 do 300, ale nie więcej niż etapy razy klasy). Kolejność: etap po etapie, w każdym klasy po kolei.',
+            'help': 'Numer pierwszego z wyświetlanych drzew, liczony od 1. Drzewa są ułożone etap po etapie, a w każdym etapie klasa po klasie. Numer większy niż liczba drzew jest zastępowany ostatnim drzewem.',
         },
     )
 

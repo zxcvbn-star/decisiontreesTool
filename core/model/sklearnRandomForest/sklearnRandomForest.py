@@ -28,7 +28,7 @@ class SklearnRandomForest(BaseTreeModel):
             'min': 1,
             'max': 200,
             'default': 30,
-            'help': 'Ile drzew tworzy las (1 do 200).',
+            'help': 'Liczba drzew w lesie. Więcej drzew zwykle stabilizuje wynik, ale wydłuża uczenie. Klasę wybierają wszystkie drzewa przez głosowanie.',
         },
         {
             'name': 'criterion',
@@ -36,7 +36,7 @@ class SklearnRandomForest(BaseTreeModel):
             'kind': 'choice',
             'default': 'gini',
             'choices': (('gini', 'Gini'), ('entropy', 'Entropia'), ('log_loss', 'Log loss')),
-            'help': 'Miara jakości podziału w każdym drzewie.',
+            'help': 'Miara, według której każde drzewo lasu wybiera najlepszy podział. Gini i entropia oceniają porządkowanie klas, a log loss używa straty logarytmicznej.',
         },
         {
             'name': 'max_depth',
@@ -45,7 +45,7 @@ class SklearnRandomForest(BaseTreeModel):
             'min': 1,
             'max': 10,
             'default': 3,
-            'help': 'Liczba poziomów każdego drzewa (1 do 10).',
+            'help': 'Największa dozwolona liczba kolejnych podziałów w każdym drzewie lasu. Płytsze drzewa są prostsze, głębsze dopasowują się dokładniej do swojej próbki danych.',
         },
         {
             'name': 'min_samples_split',
@@ -54,7 +54,7 @@ class SklearnRandomForest(BaseTreeModel):
             'min': 2,
             'max': 40,
             'default': 2,
-            'help': 'Węzeł z mniejszą liczbą próbek nie będzie dzielony (2 do 40).',
+            'help': 'Najmniejsza liczba próbek, jaką musi mieć węzeł, żeby można go było jeszcze podzielić. Większa wartość upraszcza drzewa.',
         },
         {
             'name': 'min_samples_leaf',
@@ -63,7 +63,7 @@ class SklearnRandomForest(BaseTreeModel):
             'min': 1,
             'max': 20,
             'default': 1,
-            'help': 'Najmniejsza dozwolona liczba próbek w liściu (1 do 20).',
+            'help': 'Najmniejsza liczba próbek w każdym liściu każdego drzewa. Większa wartość wygładza drzewa i ogranicza przeuczenie.',
         },
         {
             'name': 'trees_shown',
@@ -72,7 +72,7 @@ class SklearnRandomForest(BaseTreeModel):
             'min': 1,
             'max': 6,
             'default': 3,
-            'help': 'Ile kolejnych drzew lasu pokazać na stronie (1 do 6).',
+            'help': 'Ile kolejnych drzew lasu narysować na stronie. To ustawienie dotyczy tylko wyświetlania i nie zmienia samego modelu.',
         },
         {
             'name': 'tree_index',
@@ -81,7 +81,7 @@ class SklearnRandomForest(BaseTreeModel):
             'min': 1,
             'max': 200,
             'default': 1,
-            'help': 'Od którego drzewa lasu zacząć (1 do 200, ale nie więcej niż liczba drzew).',
+            'help': 'Numer pierwszego z wyświetlanych drzew, liczony od 1. Numer większy niż liczba drzew w lesie jest zastępowany ostatnim drzewem.',
         },
     )
 
