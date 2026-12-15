@@ -486,7 +486,7 @@
 
     .bar-track > i {
         display: block;
-        inline-size: var(--w, 0%);
+        inline-size: var(--warn, 0%);
         block-size: 100%;
         background: var(--bar-fill);
         border-radius: inherit;
@@ -512,9 +512,23 @@
         block-size: clamp(18rem, 60svh, 27.5rem);
     }
 
+    .plot {
+        block-size: 100%;
+    }
+
     .tree-window :focus-visible {
         outline: 3px solid var(--chart-focus) !important;
         outline-offset: -3px !important;
+    }
+
+    .plot:empty {
+        display: grid;
+        place-items: center;
+        color: var(--chart-text);
+    }
+
+    .plot:empty::before {
+        content: "Wykres wczytuje się";
     }
 
     .outline {
@@ -611,11 +625,21 @@
         display: none;
     }
 
+    .tabs {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
+    }
+
     .tablist {
         display: flex;
         flex-wrap: wrap;
         gap: var(--space-2);
         border-block-end: 2px solid var(--border);
+    }
+
+    html:not(.js) .tablist {
+        display: none;
     }
 
     .tab {
@@ -628,7 +652,8 @@
         border-radius: var(--radius-sm) var(--radius-sm) 0 0;
     }
 
-    .tab[aria-current="page"] {
+    html[data-tab="model"] #tab-model,
+    html[data-tab="opis"] #tab-opis {
         color: var(--text);
         background: var(--surface);
         border-color: var(--border);
@@ -639,6 +664,18 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: var(--space-6);
+    }
+
+    html[data-tab="model"] #panel-opis {
+        display: none;
+    }
+
+    html[data-tab="opis"] #panel-model {
+        display: none;
+    }
+
+    .js .panel-title {
+        display: none;
     }
 
     .card > h3 {
@@ -866,7 +903,7 @@
             border: 1px solid CanvasText;
         }
 
-        .tab[aria-current="page"] {
+        html[data-tab] .tab[aria-selected="true"] {
             outline: 2px solid Highlight;
         }
 

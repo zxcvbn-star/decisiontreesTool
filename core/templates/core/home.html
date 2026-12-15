@@ -7,11 +7,9 @@
     <meta name="description" content="Aplikacja edukacyjna o drzewach decyzyjnych.">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#547cff">
-    <title>Drzewa decyzyjne</title>
+    <title>Drzewa decyzyjne: trenowanie i wizualizacja modeli</title>
     <link rel="icon" href="data:,">
-
     <script>document.documentElement.classList.add('js');document.documentElement.dataset.tab=location.hash==='#opis'?'opis':'model';</script>
-
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <style>
         @supports selector(:has(*)) {
@@ -45,7 +43,7 @@
         <p class="help">Wybierz model z listy, zbiór danych i parametry, a potem kliknij Trenuj model. Pod polami widać zakresy wartości (zakładka Model) albo opisy działania pól (zakładka Opis).</p>
         <form class="params-form" method="get" action="#wyniki" novalidate>
             {% if has_errors %}
-            <p class="form-error" role="alert">Popraw zaznaczone pola. Do czasu poprawy wyświetlany jest wynik dla wartości domyślnych.</p>
+            <p class="form-error" role="alert">Popraw zaznaczone pola.</p>
             {% endif %}
             <div class="field model-picker">
                 {{ form.model.label_tag }}
@@ -161,17 +159,13 @@
                 <div class="dataset-grid">
                     <section class="card card-tree" aria-labelledby="tree-title-{{ forloop.counter }}">
                         <h2 id="tree-title-{{ forloop.counter }}">{{ result.tree_heading }}</h2>
-                        <p class="hint">Najedź kursorem na węzeł lub liść, aby zobaczyć szczegóły.</p>
+                        <p class="hint">Cały rysunek mieści się w oknie. Kółko myszy przybliża, przeciągnięcie przesuwa widok, a dwuklik przywraca cały widok. Najedź kursorem na węzeł lub liść, aby zobaczyć szczegóły. Pełny opis drzewa tekstem znajdziesz pod każdym wykresem.</p>
                         {% for tree in result.trees %}
                         <figure class="tree-figure">
                             <figcaption class="caption">{{ tree.caption }}</figcaption>
                             <div class="tree-window {{ result.window_class }}" role="group" aria-label="Wykres drzewa. {{ tree.caption }} Opis tekstowy znajduje się pod wykresem.">
                                 {{ tree.html|safe }}
                             </div>
-                            <details class="outline">
-                                <summary>Opis tekstowy drzewa</summary>
-                                {{ tree.outline|safe }}
-                            </details>
                         </figure>
                         {% endfor %}
                     </section>
@@ -209,7 +203,7 @@
                             <li>
                                 <span class="bar-name">{{ item.name }}</span>
                                 <span class="bar-value">{{ item.percent }}%</span>
-                                <span class="bar-track" aria-hidden="true"><i style="--warn: {{ item.width }};%"></i></span>
+                                <span class="bar-track" aria-hidden="true"><i style="--w: {{ item.width }}%"></i></span>
                             </li>
                             {% endfor %}
                         </ul>

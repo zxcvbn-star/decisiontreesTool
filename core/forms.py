@@ -1,7 +1,8 @@
 from django import forms
 
+from .descriptions import SELECT_HELP, SPLIT_SPECS, format_number, range_text
 from .model import DEFAULT_MODEL, MODEL_CLASSES, MODELS
-from .model.data import DATASET_CHOICES, DEFAULT_DATASET
+from .model.data import DATASET_BY_KEY, DATASET_CHOICES, DEFAULT_DATASET
 
 INT_MESSAGES = {
     'required': 'To pole jest wymagane.',
@@ -24,8 +25,10 @@ DATASET_MESSAGES = {
     'invalid_choice': 'Wybrano nieznany zbiór danych.',
 }
 
-DEFAULT_TEST_SIZE = 20
-DEFAULT_RANDOM_STATE = 42
+TEST_SIZE_SPEC = SPLIT_SPECS[0]
+RANDOM_STATE_SPEC = SPLIT_SPECS[1]
+DEFAULT_TEST_SIZE = TEST_SIZE_SPEC['default']
+DEFAULT_RANDOM_STATE = RANDOM_STATE_SPEC['default']
 
 MODEL_CHOICES = []
 for model_class in MODEL_CLASSES:
@@ -58,11 +61,24 @@ class TrackedInput(forms.TextInput):
         return context
 
 
-def tracked_widget(kind):
+def tracked_widget(spec):
+    kind = spec['kind']
     mode = 'numeric'
     if kind == 'float':
         mode = 'decimal'
-    return TrackedInput(attrs={'inputmode': mode, 'autocomplete': 'off', 'required': True})
+    slider = '1'
+    if spec.get('slider') is False:
+        slider = '0'
+    return TrackedInput(attrs={
+        'inputmode': mode,
+        'autocomplete': 'off',
+        'required': True,
+        'data-min': format_number(spec['min']),
+        'data-max': format_number(spec['max']),
+        'data-step': format_number(spec.get('step', 1)),
+        'data-kind': kind,
+        'data-slider': slider,
+    })
 
 
 def with_defaults(data):
@@ -105,7 +121,7 @@ def build_field(spec):
             initial=spec['default'],
             required=False,
             error_messages=FLOAT_MESSAGES,
-            widget=tracked_widget('float'),
+            widget=tracked_widget(spec),
         )
     return forms.IntegerField(
         label=spec['label'],
@@ -114,7 +130,7 @@ def build_field(spec):
         initial=spec['default'],
         required=False,
         error_messages=INT_MESSAGES,
-        widget=tracked_widget('int'),
+        widget=tracked_widget(spec),
     )
 
 
@@ -133,20 +149,20 @@ class TreeForm(forms.Form):
         error_messages=DATASET_MESSAGES,
     )
     test_size = forms.IntegerField(
-        label='Udział danych testowych (%)',
-        min_value=10,
-        max_value=50,
+        label=TEST_SIZE_SPEC['label'],
+        min_value=TEST_SIZE_SPEC['min'],
+        max_value=TEST_SIZE_SPEC['max'],
         initial=DEFAULT_TEST_SIZE,
         error_messages=INT_MESSAGES,
-        widget=tracked_widget('int'),
+        widget=tracked_widget(TEST_SIZE_SPEC),
     )
     random_state = forms.IntegerField(
-        label='Ziarno losowości',
-        min_value=0,
-        max_value=99999,
+        label=RANDOM_STATE_SPEC['label'],
+        min_value=RANDOM_STATE_SPEC['min'],
+        max_value=RANDOM_STATE_SPEC['max'],
         initial=DEFAULT_RANDOM_STATE,
         error_messages=INT_MESSAGES,
-        widget=tracked_widget('int'),
+        widget=tracked_widget(RANDOM_STATE_SPEC),
     )
 
     def __init__(self, data=None, *args, **kwargs):
@@ -154,7 +170,25 @@ class TreeForm(forms.Form):
         super().__init__(with_defaults(data), *args, **kwargs)
         for model_class in MODEL_CLASSES:
             for spec in model_class.parameters:
-                self.fields[field_name(model_class.key, spec['name'])] = build_field(spec)
+                field = build_field(spec)
+                field.range_text = range_text(spec)
+                field.purpose = spec['help']
+                self.fields[field_name(model_class.key, spec['name'])] = field
+        self.describe_fixed_fields()
+        for name, field in self.fields.items():
+            auto_id = self[name].auto_id
+            field.widget.attrs['aria-describedby'] = f'{auto_id}_range {auto_id}_purpose'
+
+    def describe_fixed_fields(self):
+        default_model = MODELS[DEFAULT_MODEL].name
+        default_dataset = DATASET_BY_KEY[DEFAULT_DATASET]['name']
+        self.fields['model'].range_text = f'Liczba modeli do wyboru: {len(MODEL_CLASSES)}. Domyślnie: {default_model}.'
+        self.fields['model'].purpose = SELECT_HELP['model']
+        self.fields['dataset'].range_text = f'Liczba zbiorów do wyboru: {len(DATASET_CHOICES)}. Domyślnie: {default_dataset}.'
+        self.fields['dataset'].purpose = SELECT_HELP['dataset']
+        for spec in SPLIT_SPECS:
+            self.fields[spec['name']].range_text = range_text(spec)
+            self.fields[spec['name']].purpose = spec['help']
 
     def clean(self):
         cleaned = super().clean()

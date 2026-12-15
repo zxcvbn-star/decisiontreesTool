@@ -1,4 +1,29 @@
 (() => {
+  const root = document.documentElement;
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+
+  const setTab = (name, options = {}) => {
+    root.dataset.tab = name;
+    tabs.forEach((tab) => {
+      const active = tab.dataset.tab === name;
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+      if (active && options.focus) tab.focus();
+    });
+    if (options.updateUrl) {
+      const target = name === 'opis' ? '#opis' : window.location.pathname + window.location.search;
+      window.history.replaceState(null, '', target);
+    }
+  };
+
+  if (tabs.length) {
+    setTab(root.dataset.tab === 'opis' ? 'opis' : 'model');
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => setTab(tab.dataset.tab, { updateUrl: true }));
+    });
+    window.addEventListener('hashchange', () => setTab(window.location.hash === '#opis' ? 'opis' : 'model'));
+  }
+
   const decimalsOf = (text) => {
     const dot = String(text).indexOf('.');
     return dot === -1 ? 0 : String(text).length - dot - 1;
