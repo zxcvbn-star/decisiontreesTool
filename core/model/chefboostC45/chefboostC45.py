@@ -1,8 +1,7 @@
-from socketserver import BaseServer
-from ..model import BaseTreeModel
+from ..chefboost_support import ChefboostTreeModel
 
 
-class ChefboostC45(BaseTreeModel):
+class ChefboostC45(ChefboostTreeModel):
     key = 'chefboost_c45'
     name = 'Drzewo C4.5 (Chefboost)'
     description = (

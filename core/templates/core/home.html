@@ -159,7 +159,7 @@
                 <div class="dataset-grid">
                     <section class="card card-tree" aria-labelledby="tree-title-{{ forloop.counter }}">
                         <h2 id="tree-title-{{ forloop.counter }}">{{ result.tree_heading }}</h2>
-                        <p class="hint">Cały rysunek mieści się w oknie. Kółko myszy przybliża, przeciągnięcie przesuwa widok, a dwuklik przywraca cały widok. Najedź kursorem na węzeł lub liść, aby zobaczyć szczegóły. Pełny opis drzewa tekstem znajdziesz pod każdym wykresem.</p>
+                        <p class="hint">Najedź kursorem na węzeł lub liść, aby zobaczyć szczegóły.</p>
                         {% for tree in result.trees %}
                         <figure class="tree-figure">
                             <figcaption class="caption">{{ tree.caption }}</figcaption>
@@ -315,18 +315,6 @@
                 <h3 id="help-tree-title">Wykres drzewa</h3>
                 <dl class="help-list">
                     {% for item in help.tree %}
-                    <div>
-                        <dt>{{ item.label }}</dt>
-                        <dd><p>{{ item.text }}</p></dd>
-                    </div>
-                    {% endfor %}
-                </dl>
-            </section>
-
-            <section class="card" aria-labelledby="help-controls-title">
-                <h3 id="help-controls-title">Przyciski i sterowanie</h3>
-                <dl class="help-list">
-                    {% for item in help.controls %}
                     <div>
                         <dt>{{ item.label }}</dt>
                         <dd><p>{{ item.text }}</p></dd>

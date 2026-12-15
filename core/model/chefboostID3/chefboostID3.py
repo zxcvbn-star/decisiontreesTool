@@ -1,7 +1,7 @@
-from ..model import BaseTreeModel
+from ..chefboost_support import ChefboostTreeModel
 
 
-class ChefboostID3(BaseTreeModel):
+class ChefboostID3(ChefboostTreeModel):
     key = 'chefboost_id3'
     name = 'Drzewo ID3 (Chefboost)'
     description = (
