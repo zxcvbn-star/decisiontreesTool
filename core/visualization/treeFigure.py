@@ -137,7 +137,7 @@ def build_figure(nodes, positions, width, height):
             edge_x.extend([start_x, end_x, None])
             edge_y.extend([start_y, end_y, None])
 
-            label_x, label_y = label_position(start_x, start_y, end_x, end_y, child['label'] == 'tak')
+            label_x, label_y = label_position(start_x, start_y, end_x, end_y, end_x < start_x)
 
             edge_labels.append({'x': label_x, 'y': label_y, 'text': child['label']})
 
@@ -317,3 +317,20 @@ def build_tree_html(nodes, div_id='drzewo', include_js=True):
         default_height='100%',
         div_id=div_id,
     )
+
+
+def outline_node(nodes, node_id, label=''):
+    node = nodes[node_id]
+    head = node['title'] + ' ' + ' '.join(node['lines'])
+    if label:
+        head = label + ': ' + head
+    if len(node['children']) == 0:
+        return '<li>' + esc(head) + '</li>'
+    inner = ''
+    for child in node['children']:
+        inner = inner + outline_node(nodes, child['target'], child['label'])
+    return '<li>' + esc(head) + '<ul>' + inner + '</ul></li>'
+
+
+def build_outline(nodes):
+    return '<ul>' + outline_node(nodes, 0) + '</ul>'

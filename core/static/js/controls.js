@@ -1,37 +1,4 @@
 (() => {
-  const root = document.documentElement;
-  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-
-  const setTab = (name, options = {}) => {
-    root.dataset.tab = name;
-    tabs.forEach((tab) => {
-      const active = tab.dataset.tab === name;
-      tab.setAttribute('aria-selected', active ? 'true' : 'false');
-      tab.tabIndex = active ? 0 : -1;
-      if (active && options.focus) tab.focus();
-    });
-    if (options.updateUrl) {
-      const target = name === 'opis' ? '#opis' : window.location.pathname + window.location.search;
-      window.history.replaceState(null, '', target);
-    }
-    if (name === 'model') window.requestAnimationFrame(resizeCharts);
-  };
-
-  if (tabs.length) {
-    setTab(root.dataset.tab === 'opis' ? 'opis' : 'model');
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => setTab(tab.dataset.tab, { updateUrl: true }));
-      tab.addEventListener('keydown', (event) => {
-        const keys = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 };
-        if (!(event.key in keys)) return;
-        event.preventDefault();
-        const next = tabs[(keys[event.key] + tabs.length) % tabs.length];
-        setTab(next.dataset.tab, { focus: true, updateUrl: true });
-      });
-    });
-    window.addEventListener('hashchange', () => setTab(window.location.hash === '#opis' ? 'opis' : 'model'));
-  }
-
   const decimalsOf = (text) => {
     const dot = String(text).indexOf('.');
     return dot === -1 ? 0 : String(text).length - dot - 1;
@@ -128,12 +95,6 @@
     down.addEventListener('click', () => stepBy(-1));
     up.addEventListener('click', () => stepBy(1));
     input.addEventListener('input', refresh);
-    input.addEventListener('keydown', (event) => {
-      const moves = { ArrowUp: [1, 1], ArrowDown: [-1, 1], PageUp: [1, 10], PageDown: [-1, 10] };
-      if (!(event.key in moves)) return;
-      event.preventDefault();
-      stepBy(moves[event.key][0], moves[event.key][1]);
-    });
     if (slider) {
       slider.addEventListener('input', () => commit(Number(slider.value)));
     }

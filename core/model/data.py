@@ -37,22 +37,28 @@ def make_blobs_data():
 DATASETS = (
     {
         'key': 'iris', 'name': 'Iris (irysy)', 'info': '150 próbek, 4 cechy, 3 klasy',
-        'description': 'Klasyczny zbiór pomiarów 150 kwiatów irysa trzech gatunków. Każdy kwiat opisują cztery cechy (długość i szerokość działki kielicha oraz płatka). Gatunek setosa łatwo oddzielić od pozostałych, a dwa pozostałe częściowo się nakładają.', 'loader': load_iris_data},
+        'description': 'Klasyczny zbiór pomiarów 150 kwiatów irysa trzech gatunków. Każdy kwiat opisują cztery cechy (długość i szerokość działki kielicha oraz płatka). Gatunek setosa łatwo oddzielić od pozostałych, a dwa pozostałe częściowo się nakładają.',
+        'loader': load_iris_data},
     {
         'key': 'wine', 'name': 'Wine (wina)', 'info': '178 próbek, 13 cech, 3 klasy',
-        'description': 'Wyniki analizy chemicznej 178 win z trzech odmian winorośli. 13 cech opisuje między innymi zawartość alkoholu, kwasów, flawonoidów i proliny.', 'loader': load_wine_data},
+        'description': 'Wyniki analizy chemicznej 178 win z trzech odmian winorośli. 13 cech opisuje między innymi zawartość alkoholu, kwasów, flawonoidów i proliny.',
+        'loader': load_wine_data},
     {
         'key': 'breast_cancer', 'name': 'Breast cancer (rak piersi)', 'info': '569 próbek, 30 cech, 2 klasy',
-        'description': 'Pomiary jąder komórkowych z obrazów biopsji 569 guzów piersi. 30 cech opisuje kształt i rozmiar jąder, a klasa mówi, czy guz jest złośliwy (malignant), czy łagodny (benign).', 'loader': load_breast_cancer_data},
+        'description': 'Pomiary jąder komórkowych z obrazów biopsji 569 guzów piersi. 30 cech opisuje kształt i rozmiar jąder, a klasa mówi, czy guz jest złośliwy (malignant), czy łagodny (benign).',
+        'loader': load_breast_cancer_data},
     {
         'key': 'moons', 'name': 'Moons (dwa półksiężyce)', 'info': 'sztuczny, 300 próbek, 2 cechy, 2 klasy',
-        'description': 'Sztuczny zbiór 300 punktów w dwóch zazębiających się półksiężycach z dodanym szumem. Granica między klasami jest krzywa, więc drzewo przybliża ją schodkowo.', 'loader': make_moons_data},
+        'description': 'Sztuczny zbiór 300 punktów w dwóch zazębiających się półksiężycach z dodanym szumem. Granica między klasami jest krzywa, więc drzewo przybliża ją schodkowo.',
+        'loader': make_moons_data},
     {
         'key': 'circles', 'name': 'Circles (dwa okręgi)', 'info': 'sztuczny, 300 próbek, 2 cechy, 2 klasy',
-        'description': 'Sztuczny zbiór 300 punktów leżących na dwóch współśrodkowych okręgach. Klas nie da się rozdzielić jedną prostą, więc drzewo potrzebuje kilku podziałów.', 'loader': make_circles_data},
+        'description': 'Sztuczny zbiór 300 punktów leżących na dwóch współśrodkowych okręgach. Klas nie da się rozdzielić jedną prostą, więc drzewo potrzebuje kilku podziałów.',
+        'loader': make_circles_data},
     {
         'key': 'blobs', 'name': 'Blobs (trzy skupiska)', 'info': 'sztuczny, 300 próbek, 2 cechy, 3 klasy',
-        'description': 'Sztuczny zbiór 300 punktów w trzech skupiskach, po jednym na klasę, z częściowo nakładającymi się brzegami.', 'loader': make_blobs_data
+        'description': 'Sztuczny zbiór 300 punktów w trzech skupiskach, po jednym na klasę, z częściowo nakładającymi się brzegami.',
+        'loader': make_blobs_data
     },
 )
 
@@ -66,7 +72,6 @@ for dataset in DATASETS:
     _keys.append(dataset['key'])
 DATASET_KEYS = tuple(_keys)
 DEFAULT_DATASET = DATASETS[0]['key']
-
 
 PREVIEW_COUNT = 6
 _PREVIEWS = {}

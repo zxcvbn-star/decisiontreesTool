@@ -95,7 +95,6 @@ def build_field(spec):
             choices=spec['choices'],
             initial=spec['default'],
             required=False,
-            help_text=spec['help'],
             error_messages=CHOICE_MESSAGES,
         )
     if spec['kind'] == 'float':
@@ -105,7 +104,6 @@ def build_field(spec):
             max_value=spec['max'],
             initial=spec['default'],
             required=False,
-            help_text=spec['help'],
             error_messages=FLOAT_MESSAGES,
             widget=tracked_widget('float'),
         )
@@ -115,7 +113,6 @@ def build_field(spec):
         max_value=spec['max'],
         initial=spec['default'],
         required=False,
-        help_text=spec['help'],
         error_messages=INT_MESSAGES,
         widget=tracked_widget('int'),
     )
@@ -133,7 +130,6 @@ class TreeForm(forms.Form):
         choices=DATASET_CHOICES,
         initial=DEFAULT_DATASET,
         widget=forms.Select(attrs={'aria-label': 'Zbiór danych'}),
-        help_text='Zbiór, na którym zostanie wytrenowany model.',
         error_messages=DATASET_MESSAGES,
     )
     test_size = forms.IntegerField(
@@ -141,7 +137,6 @@ class TreeForm(forms.Form):
         min_value=10,
         max_value=50,
         initial=DEFAULT_TEST_SIZE,
-        help_text='Część danych odłożona do sprawdzenia modelu (10 do 50).',
         error_messages=INT_MESSAGES,
         widget=tracked_widget('int'),
     )
@@ -150,7 +145,6 @@ class TreeForm(forms.Form):
         min_value=0,
         max_value=99999,
         initial=DEFAULT_RANDOM_STATE,
-        help_text='Ta sama wartość daje ten sam podział danych (0 do 99999).',
         error_messages=INT_MESSAGES,
         widget=tracked_widget('int'),
     )

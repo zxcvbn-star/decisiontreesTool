@@ -4,11 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Aplikacja edukacyjna o drzewach decyzyjnych.">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#547cff">
     <title>Drzewa decyzyjne</title>
     <link rel="icon" href="data:,">
+
     <script>document.documentElement.classList.add('js');document.documentElement.dataset.tab=location.hash==='#opis'?'opis':'model';</script>
+
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <style>
         @supports selector(:has(*)) {
@@ -25,7 +28,6 @@
     <script src="{% static 'js/controls.js' %}" defer></script>
 </head>
 <body>
-<a class="skip-link" href="#main">Przejdź do treści</a>
 <header class="topbar">
     <h1>Nauczone drzewo decyzyjne</h1>
     <p class="subtitle">{{ subtitle }}</p>
@@ -134,7 +136,7 @@
                 <button type="submit" class="train">Trenuj model</button>
                 <button type="reset" class="secondary">Przywróć poprzedni stan</button>
                 <a class="reset" href="{% url 'home' %}">Przywróć ustawienia domyślne</a>
-                <span class="dirty-note">Zmieniono ustawienia. Kliknij Trenuj model, aby wytrenować model ponownie, albo Przywróć poprzedni stan.</span>
+                <span class="dirty-note" role="status">Zmieniono ustawienia. Kliknij Trenuj model, aby wytrenować model ponownie, albo Przywróć poprzedni stan.</span>
             </div>
         </form>
     </section>
@@ -207,7 +209,7 @@
                             <li>
                                 <span class="bar-name">{{ item.name }}</span>
                                 <span class="bar-value">{{ item.percent }}%</span>
-                                <span class="bar-track" aria-hidden="true"><i style="--w: {{ item.width }}%"></i></span>
+                                <span class="bar-track" aria-hidden="true"><i style="--warn: {{ item.width }};%"></i></span>
                             </li>
                             {% endfor %}
                         </ul>
