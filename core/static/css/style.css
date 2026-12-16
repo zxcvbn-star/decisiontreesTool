@@ -56,8 +56,8 @@
         --on-primary: #ffffff;
         --header-bg: #1b2a5e;
         --on-header: #ffffff;
-        --warn: #fdba74;
-        --warn-hover: #fb923c;
+        --warn: #5eff9b;
+        --warn-hover: #3f9f60;
         --on-warn: #1a1205;
         --danger: #ff9b92;
         --danger-bg: #3a1512;
@@ -366,6 +366,11 @@
         color: var(--link);
         background: transparent;
         border-color: currentcolor;
+    }
+
+    button.tertiary {
+        color: var(--on-primary);
+        background: var(--primary);
     }
 
     .reset {

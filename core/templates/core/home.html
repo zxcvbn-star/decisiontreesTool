@@ -37,10 +37,9 @@
         <button type="button" class="tab" role="tab" id="tab-opis" data-tab="opis" aria-controls="panel-opis" aria-selected="false" tabindex="-1">Opis</button>
     </div>
 
-
     <section class="card card-form" aria-labelledby="form-title">
         <h2 id="form-title">Parametry uczenia</h2>
-        <p class="help">Wybierz model z listy, zbiór danych i parametry, a potem kliknij Trenuj model. Pod polami widać zakresy wartości (zakładka Model) albo opisy działania pól (zakładka Opis).</p>
+        <p class="help">Wybierz model z listy, zbiór danych i parametry, a potem kliknij Trenuj model.</p>
         <form class="params-form" method="get" action="#wyniki" novalidate>
             {% if has_errors %}
             <p class="form-error" role="alert">Popraw zaznaczone pola.</p>
@@ -81,7 +80,7 @@
                             <small class="field-hint field-range" id="{{ form.dataset.auto_id }}_range">{{ form.dataset.field.range_text }}</small>
                             <small class="field-hint field-purpose" id="{{ form.dataset.auto_id }}_purpose">{{ form.dataset.field.purpose }}</small>
                         </div>
-                        <button type="button" class="secondary preview-button" popovertarget="data-preview">Podgląd danych</button>
+                        <button type="button" class="tertiary  preview-button" popovertarget="data-preview">Podgląd danych</button>
                         <div id="data-preview" popover class="data-popup" role="dialog" aria-label="Podgląd danych">
                             <div class="popup-head">
                                 <strong>Pierwsze 6 wierszy zbioru</strong>
@@ -133,7 +132,6 @@
             <div class="actions">
                 <button type="submit" class="train">Trenuj model</button>
                 <button type="reset" class="secondary">Przywróć poprzedni stan</button>
-                <a class="reset" href="{% url 'home' %}">Przywróć ustawienia domyślne</a>
                 <span class="dirty-note" role="status">Zmieniono ustawienia. Kliknij Trenuj model, aby wytrenować model ponownie, albo Przywróć poprzedni stan.</span>
             </div>
         </form>

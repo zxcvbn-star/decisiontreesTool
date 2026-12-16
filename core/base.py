@@ -116,16 +116,16 @@ def build_context(query):
     param_pairs = [('Model', model_class.name)]
 
     for spec in model_class.parameters:
-        param_pairs.append((spec['name'], param_display(spec, values['params'][spec['name']])))
+        param_pairs.append((spec['label'], param_display(spec, values['params'][spec['name']])))
 
     for name, value in model_class.fixed_params:
         param_pairs.append((name, value))
 
-    param_pairs.append(('random_state', values['random_state']))
+    param_pairs.append(('Ziarno losowości', values['random_state']))
     param_pairs.append(('Udział danych testowych', f"{values['test_size']}%"))
 
     return {
-        'subtitle': f'Model {model_class.estimator_name} z biblioteki {model_class.library}. Drzewo narysowane w bibliotece Plotly.',
+        'subtitle': f'Model {model_class.estimator_name} z biblioteki {model_class.library}.',
         'form': form,
         'has_errors': form.has_errors(),
         'model_sections': form.model_sections(),

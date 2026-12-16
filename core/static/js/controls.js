@@ -117,8 +117,6 @@
       commit(base + direction * step * multiplier);
     };
 
-    down.addEventListener('click', () => stepBy(-1));
-    up.addEventListener('click', () => stepBy(1));
     input.addEventListener('input', refresh);
     if (slider) {
       slider.addEventListener('input', () => commit(Number(slider.value)));

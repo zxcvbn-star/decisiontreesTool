@@ -69,6 +69,8 @@ def tracked_widget(spec):
     slider = '1'
     if spec.get('slider') is False:
         slider = '0'
+    if spec.get('arrows') is False:
+        arrows = '1'
     return TrackedInput(attrs={
         'inputmode': mode,
         'autocomplete': 'off',

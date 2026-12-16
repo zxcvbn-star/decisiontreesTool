@@ -19,6 +19,7 @@ SPLIT_SPECS = (
         'min': 0,
         'max': 99999,
         'default': 42,
+        'arrows': False,
         'slider': False,
         'help': (
             'Liczba, która steruje generatorem losowym: wyznacza podział na zbiór treningowy i testowy oraz losowe elementy modeli '
