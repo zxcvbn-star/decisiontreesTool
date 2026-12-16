@@ -1,7 +1,5 @@
 # Python
 __pycache__/
-*.py[cod]
-*.pyo
 
 # Virtual environment
 .venv/
@@ -10,7 +8,6 @@ env/
 
 # Django
 *.log
-db.sqlite3
 media/
 
 # Environment variables
@@ -18,10 +15,3 @@ media/
 
 # PyCharm
 .idea/
-
-# Static files
-staticfiles/
-
-# OS
-.DS_Store
-Thumbs.db
