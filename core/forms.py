@@ -4,20 +4,21 @@ from .descriptions import SELECT_HELP, SPLIT_SPECS, format_number, range_text
 from .model import DEFAULT_MODEL, MODEL_CLASSES, MODELS
 from .model.data import DATASET_BY_KEY, DATASET_CHOICES, DEFAULT_DATASET
 
+REQUIRED = 'To pole jest wymagane.'
 INT_MESSAGES = {
-    'required': 'To pole jest wymagane.',
+    'required': REQUIRED,
     'invalid': 'Wpisz liczbę całkowitą.',
     'min_value': 'Wartość nie może być mniejsza niż %(limit_value)s.',
     'max_value': 'Wartość nie może być większa niż %(limit_value)s.',
 }
 FLOAT_MESSAGES = {
-    'required': 'To pole jest wymagane.',
+    'required': REQUIRED,
     'invalid': 'Wpisz liczbę (kropka jako separator dziesiętny).',
     'min_value': 'Wartość nie może być mniejsza niż %(limit_value)s.',
     'max_value': 'Wartość nie może być większa niż %(limit_value)s.',
 }
 CHOICE_MESSAGES = {
-    'required': 'To pole jest wymagane.',
+    'required': REQUIRED,
     'invalid_choice': 'Wybierz jedną z dostępnych opcji.',
 }
 DATASET_MESSAGES = {
@@ -66,6 +67,8 @@ def tracked_widget(spec):
     mode = 'numeric'
     if kind == 'float':
         mode = 'decimal'
+    if spec.get('stepper') is False:
+        return TrackedInput(attrs={'inputmode': mode, 'autocomplete': 'off', 'required': True})
     slider = '1'
     if spec.get('slider') is False:
         slider = '0'
@@ -200,7 +203,7 @@ class TreeForm(forms.Form):
                 name = field_name(model_class.key, spec['name'])
                 if model_class.key == selected:
                     if cleaned.get(name) in (None, '') and name not in self.errors:
-                        self.add_error(name, 'To pole jest wymagane.')
+                        self.add_error(name, REQUIRED)
                 else:
                     self.errors.pop(name, None)
         return cleaned

@@ -9,7 +9,7 @@ class SklearnRandomForest(BaseTreeModel):
     name = 'Las losowy (Random Forest)'
     description = (
         'Zespół wielu drzew uczonych na losowych próbkach danych. '
-        'Wynik to głosowanie wszystkich drzew. Na wykresie widać kilka kolejnych drzew lasu.'
+        'Wynik to głosowanie wszystkich drzew. Na wykresie widać jedno wybrane drzewo lasu.'
     )
     estimator_name = 'RandomForestClassifier'
     library = 'scikit-learn'
@@ -17,8 +17,8 @@ class SklearnRandomForest(BaseTreeModel):
     algorithm_note = (
         "Las losowy uczy wiele drzew CART. Każde drzewo widzi inną, losową próbkę danych (bootstrap), a przy każdym "
         "podziale rozważa tylko losowy podzbiór cech. Ostateczną klasę wybierają wszystkie drzewa przez głosowanie, "
-        "co zmniejsza ryzyko przeuczenia pojedynczego drzewa. Na wykresie widać kilka kolejnych drzew lasu, więc można "
-        "porównać, jak bardzo różnią się od siebie."
+        "co zmniejsza ryzyko przeuczenia pojedynczego drzewa. Na wykresie widać jedno, wybrane numerem drzewo lasu, więc "
+        "inne drzewa można obejrzeć, zmieniając numer."
     )
     parameters = (
         {
@@ -66,22 +66,13 @@ class SklearnRandomForest(BaseTreeModel):
             'help': 'Najmniejsza liczba próbek w każdym liściu każdego drzewa. Większa wartość wygładza drzewa i ogranicza przeuczenie.',
         },
         {
-            'name': 'trees_shown',
-            'label': 'Liczba wyświetlanych drzew',
-            'kind': 'int',
-            'min': 1,
-            'max': 6,
-            'default': 3,
-            'help': 'Ile kolejnych drzew lasu narysować na stronie. To ustawienie dotyczy tylko wyświetlania i nie zmienia samego modelu.',
-        },
-        {
             'name': 'tree_index',
-            'label': 'Pierwsze wyświetlane drzewo (numer)',
+            'label': 'Wyświetlane drzewo (numer)',
             'kind': 'int',
             'min': 1,
             'max': 200,
             'default': 1,
-            'help': 'Numer pierwszego z wyświetlanych drzew, liczony od 1. Numer większy niż liczba drzew w lesie jest zastępowany ostatnim drzewem.',
+            'help': 'Numer drzewa lasu narysowanego na stronie, liczony od 1. Numer większy niż liczba drzew w lesie jest zastępowany ostatnim drzewem. Zmiana numeru pozwala obejrzeć kolejne drzewa lasu, jedno po drugim.',
         },
     )
 
@@ -98,26 +89,23 @@ class SklearnRandomForest(BaseTreeModel):
     def structure_info(self):
         members = self.estimator.estimators_
         total = len(members)
-        first, last = self.displayed_range(total)
+        index = self.clamp_index(total)
         rows = [
             ('Liczba drzew w lesie', total),
-            ('Wyświetlane drzewa', f'od {first} do {last} z {total}'),
+            ('Wyświetlane drzewo', f'{index} z {total}'),
         ]
         rows.extend(ensemble_rows(members))
         return {'rows': rows}
 
-    def build_trees(self):
+    def build_tree(self):
         members = self.estimator.estimators_
         total = len(members)
-        first, last = self.displayed_range(total)
-        trees = []
-        for index in range(first, last + 1):
-            nodes = build_nodes_from_estimator(
-                members[index - 1],
-                self.feature_names,
-                self.class_names,
-                self.params['criterion'],
-                [f'Drzewo lasu: {index} z {total}'],
-            )
-            trees.append({'caption': f'Drzewo {index} z {total} w lesie.', 'nodes': nodes})
-        return trees
+        index = self.clamp_index(total)
+        nodes = build_nodes_from_estimator(
+            members[index - 1],
+            self.feature_names,
+            self.class_names,
+            self.params['criterion'],
+            [f'Drzewo lasu: {index} z {total}'],
+        )
+        return {'caption': f'Drzewo {index} z {total} w lesie.', 'nodes': nodes}

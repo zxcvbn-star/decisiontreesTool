@@ -19,8 +19,8 @@ SPLIT_SPECS = (
         'min': 0,
         'max': 99999,
         'default': 42,
-        'arrows': False,
         'slider': False,
+        'stepper': False,
         'help': (
             'Liczba, która steruje generatorem losowym: wyznacza podział na zbiór treningowy i testowy oraz losowe elementy modeli '
             '(las losowy, wzmacnianie gradientowe). Ta sama wartość daje zawsze ten sam wynik, a inna pozwala sprawdzić, '
@@ -61,9 +61,9 @@ RESULT_HELP = {
     'Liczba węzłów drzewa': 'Wszystkie węzły wyświetlanego drzewa: węzły decyzyjne (pytania) razem z liśćmi (odpowiedziami).',
     'Liczba liści drzewa': 'Liczba liści, czyli końców ścieżek, w których drzewo podaje wynik.',
     'Głębokość drzewa': 'Liczba kolejnych podziałów na najdłuższej ścieżce od korzenia do liścia.',
-    'Liczba drzew w lesie': 'Ile drzew liczy cały las losowy. Na stronie narysowane są tylko niektóre z nich.',
-    'Wyświetlane drzewa': 'Zakres numerów drzew zespołu, które są narysowane na stronie, oraz łączna liczba drzew.',
-    'Średnia liczba węzłów w drzewie': 'Średnia liczba węzłów po wszystkich drzewach zespołu, nie tylko po wyświetlanych.',
+    'Liczba drzew w lesie': 'Ile drzew liczy cały las losowy. Na stronie narysowane jest tylko jedno z nich, wybrane numerem.',
+    'Wyświetlane drzewo': 'Numer drzewa zespołu narysowanego na stronie oraz łączna liczba drzew.',
+    'Średnia liczba węzłów w drzewie': 'Średnia liczba węzłów po wszystkich drzewach zespołu, a nie tylko w wyświetlanym drzewie.',
     'Średnia liczba liści w drzewie': 'Średnia liczba liści po wszystkich drzewach zespołu.',
     'Największa głębokość drzewa': 'Największa głębokość spośród wszystkich drzew zespołu.',
     'Liczba etapów boostingu': 'Ile razy zespół dodał kolejne drzewa, z których każde poprawia błędy poprzednich.',

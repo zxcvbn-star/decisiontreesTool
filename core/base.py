@@ -1,9 +1,10 @@
 from operator import itemgetter
 
+from .descriptions import DATA_ROW_HELP, RESULT_HELP, build_help
 from .forms import TreeForm
-from .model import MODELS
-from .model.data import all_previews, load_split
-from .visualization import build_tree_html
+from .model import MODEL_CLASSES, MODELS
+from .model.data import DATASETS, all_previews, load_split
+from .visualization import build_outline, build_tree_html
 
 MAX_IMPORTANCES = 10
 MAX_LISTED_NAMES = 6
@@ -74,18 +75,12 @@ def train_on_dataset(model_class, values, dataset_key, position):
     for label, value in info['rows']:
         result_pairs.append((label, value))
     importances, importances_note = importance_rows(data['feature_names'], model.feature_importances())
-    exported = model.export_trees()
-    trees = []
-    for index in range(len(exported)):
-        trees.append({
-            'caption': exported[index]['caption'],
-            'html': build_tree_html(exported[index]['nodes'], f'drzewo-{position}-{index}', position == 0 and index == 0),
-        })
-    tree_heading = 'Drzewo decyzyjne'
-    window_class = ''
-    if len(trees) > 1:
-        tree_heading = f'Drzewa decyzyjne ({len(trees)})'
-        window_class = 'many'
+    exported = model.export_tree()
+    tree = {
+        'caption': exported['caption'],
+        'outline': build_outline(exported['nodes']),
+        'html': build_tree_html(exported['nodes'], f'drzewo-{position}', position == 0),
+    }
     anchor = 'wyniki'
     if position > 0:
         anchor = f'wyniki-{dataset_key}'
@@ -96,9 +91,7 @@ def train_on_dataset(model_class, values, dataset_key, position):
         'result_rows': make_rows(result_pairs),
         'importances': importances,
         'importances_note': importances_note,
-        'tree_heading': tree_heading,
-        'window_class': window_class,
-        'trees': trees,
+        'tree': tree,
     }
 
 
@@ -108,31 +101,55 @@ def build_context(query):
     else:
         form = TreeForm()
 
+    tab = 'model'
+    if query.get('tab') == 'opis':
+        tab = 'opis'
+
     values = form.chosen_values()
     model_class = MODELS[values['model']]
 
-    results = [train_on_dataset(model_class, values, values['dataset'], 0)]
+    results = []
+    param_rows = []
+    data_labels = list(DATA_ROW_HELP)
+    result_labels = list(RESULT_HELP)
 
-    param_pairs = [('Model', model_class.name)]
+    if tab == 'model':
+        results = [train_on_dataset(model_class, values, values['dataset'], 0)]
 
-    for spec in model_class.parameters:
-        param_pairs.append((spec['label'], param_display(spec, values['params'][spec['name']])))
+        param_pairs = [('Model', model_class.name)]
 
-    for name, value in model_class.fixed_params:
-        param_pairs.append((name, value))
+        for spec in model_class.parameters:
+            param_pairs.append((spec['label'], param_display(spec, values['params'][spec['name']])))
 
-    param_pairs.append(('Ziarno losowości', values['random_state']))
-    param_pairs.append(('Udział danych testowych', f"{values['test_size']}%"))
+        for name, value in model_class.fixed_params:
+            param_pairs.append((name, value))
+
+        param_pairs.append(('Ziarno losowości', values['random_state']))
+        param_pairs.append(('Udział danych testowych', f"{values['test_size']}%"))
+        param_rows = make_rows(param_pairs)
+
+        data_labels = [row['label'] for row in results[0]['data_rows']]
+        result_labels = [row['label'] for row in results[0]['result_rows']]
+
+    help_content = build_help(model_class, MODEL_CLASSES, DATASETS, data_labels, result_labels)
+    current_model = 'page' if tab == 'model' else 'false'
+    current_opis = 'page' if tab == 'opis' else 'false'
 
     return {
-        'subtitle': f'Model {model_class.estimator_name} z biblioteki {model_class.library}.',
+        'subtitle': f'Model {model_class.estimator_name} z biblioteki {model_class.library}. Drzewo narysowane w bibliotece Plotly.',
         'form': form,
         'has_errors': form.has_errors(),
         'model_sections': form.model_sections(),
         'data_fields': form.data_fields(),
         'results': results,
         'previews': all_previews(),
-        'param_rows': make_rows(param_pairs),
+        'param_rows': param_rows,
+        'tab': tab,
+        'current_model': current_model,
+        'current_opis': current_opis,
         'algorithm_title': model_class.algorithm_title,
         'algorithm_note': model_class.algorithm_note,
+        'help': help_content,
+        'selected_model_name': model_class.name,
+        'selected_description': model_class.description,
     }

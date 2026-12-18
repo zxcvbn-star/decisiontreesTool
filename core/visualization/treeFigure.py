@@ -286,11 +286,11 @@ def build_figure(nodes, positions, width, height):
         },
         xaxis={
             'visible': False,
-            'range':[0, width]
+            'range': [0, width]
         },
         yaxis={
             'visible': False,
-            'range':[0, height],
+            'range': [0, height],
             'scaleanchor': 'x',
             'scaleratio': 1
         },
